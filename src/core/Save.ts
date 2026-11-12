@@ -19,13 +19,15 @@ export interface Settings {
   fov: number;
   /** Which controls to use: work it out, or always keyboard & mouse / controller / touch. */
   controls: 'auto' | 'keyboard' | 'controller' | 'touch';
+  /** Like Minecraft's game modes: run the shop, or float around as an invisible spectator. */
+  gameMode: 'shopkeeper' | 'spectator';
 }
 const KEY = 'oruchaya.save.v1';
 const SKEY = 'oruchaya.settings.v1';
 
 export const defaultSettings: Settings = {
   quality: 'medium', master: 0.8, radio: 0.7, ambient: 0.8, dialogue: 0.9,
-  lang: 'ml+en', sensitivity: 1, invertY: false, weather: 'dynamic', fov: 70, controls: 'auto',
+  lang: 'ml+en', sensitivity: 1, invertY: false, weather: 'dynamic', fov: 70, controls: 'auto', gameMode: 'shopkeeper',
 };
 
 function fresh(): SaveData {
