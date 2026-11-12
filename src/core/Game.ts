@@ -368,6 +368,7 @@ export class Game {
     else if (!this.routine.open && !this.routine.onBreak && this.hintT > 12) msg = 'The shutter is still down — walk to it and press E';
     else if (this.ui.active && !this.save.flag('hint_choices')) { msg = 'Press 1–4 to reply'; if (this.hintT > 30) this.save.setFlag('hint_choices'); }
     else if (this.routine.open && hour >= 19.6) msg = this.npcs.customersInside() ? 'Closing time · let the last customers finish' : 'Closing time · close the shutter (E) to end the day';
+    else if (this.food.needsRestock && !this.save.flag('restockedOnce')) msg = this.input.padActive ? 'Out of a snack? More in the wooden crate on the back bench (left): press A on it' : 'Out of a snack? There\'s more in the wooden crate on the back bench (left): press E on it';
     else if (this.hintT > 40 && this.hintT < 52 && !this.routine.lightsOn && this.lighting.darkness > 0.3) msg = 'Switch board is on the back wall, right of the radio';
     el.textContent = msg; el.classList.toggle('show', !!msg);
   }
