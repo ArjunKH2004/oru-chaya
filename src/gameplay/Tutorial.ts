@@ -35,7 +35,7 @@ export class Tutorial {
   get timeScale() { return this.blocking ? 0.25 : 1; }
 
   update(dt: number) {
-    if (!this.active) { this.show(null); return; }
+    if (!this.active || this.game.spectator?.active) { this.show(null); return; }
     const g = this.game;
     if (this.finishT > 0) { // the last tip lingers a little after the lesson
       this.finishT -= dt;
