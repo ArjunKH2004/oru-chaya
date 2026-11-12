@@ -66,6 +66,7 @@
       <div id="menuday" class="small"></div>
       <button id="bPlay" class="big">Play · തുടങ്ങാം</button>
       <button id="bSettings">Settings</button>
+      <button id="bMControls">Controls</button>
       <button id="bAbout">About</button>
       <button id="bRestartDay" class="link" hidden>Start today again from the morning</button>
       <button id="bReset" class="link">Start over from Day 1</button>
@@ -110,32 +111,53 @@
   <div id="controls" class="screen">
     <div class="paper wide">
       <h2>Controls</h2>
-      <table class="keys">
+      <div class="ctl-tabs" role="tablist" aria-label="Control mode">
+        <button role="tab" data-ctl="keyboard">⌨️ Keyboard &amp; mouse</button>
+        <button role="tab" data-ctl="controller">🎮 Controller</button>
+        <button role="tab" data-ctl="touch">📱 Touch</button>
+      </div>
+      <table class="keys" data-ctl-panel="keyboard">
         <tr><td>W A S D</td><td>Walk</td></tr>
         <tr><td>Shift</td><td>Hurry</td></tr>
-        <tr><td>Mouse</td><td>Look around</td></tr>
+        <tr><td>Mouse</td><td>Look around (click to capture the mouse)</td></tr>
         <tr><td>E</td><td>Interact / pick up / serve / sit</td></tr>
         <tr><td>1 – 4</td><td>Reply when someone talks to you</td></tr>
         <tr><td>F</td><td>Eat or drink what you're holding</td></tr>
         <tr><td>R</td><td>Put back what you're holding</td></tr>
         <tr><td>Z / X</td><td>Conversation log: older / newer lines</td></tr>
-        <tr><td>Q</td><td>Radio: tune (when near) · Hold-free shortcut</td></tr>
-        <tr><td>[ ]</td><td>Radio volume</td></tr>
+        <tr><td>Q · [ ]</td><td>Radio: tune (when near) · volume</td></tr>
         <tr><td>T (hold)</td><td>Let time drift faster</td></tr>
         <tr><td>Middle mouse / C (hold)</td><td>Zoom in · scroll while holding to zoom more or less</td></tr>
         <tr><td>Space</td><td>Hop · stand up</td></tr>
-        <tr><td>Esc</td><td>Pause</td></tr>
-        <tr><td colspan="2" style="padding-top:10px"><b>🎮 Controller</b></td></tr>
+        <tr><td>K</td><td>Skip the Day 1 tutorial</td></tr>
+        <tr><td>Esc</td><td>Pause · close a panel</td></tr>
+      </table>
+      <table class="keys" data-ctl-panel="controller" hidden>
         <tr><td>Left stick · L3</td><td>Walk · click to hurry</td></tr>
         <tr><td>Right stick · R3</td><td>Look · click to hop / stand up</td></tr>
         <tr><td>A</td><td>Interact / pick up / serve / sit</td></tr>
         <tr><td>B</td><td>Put back · back out of menus</td></tr>
-        <tr><td>X / Y</td><td>Eat or drink · tune the radio</td></tr>
+        <tr><td>X</td><td>Eat or drink what you're holding</td></tr>
+        <tr><td>Y</td><td>Radio: tune (when near)</td></tr>
         <tr><td>D-pad ↑ → ↓ ←</td><td>Reply 1 · 2 · 3 · 4 (moves between buttons in menus)</td></tr>
         <tr><td>L1 / R1</td><td>Conversation log: older / newer</td></tr>
-        <tr><td>L2 / R2 (hold)</td><td>Zoom · let time drift faster</td></tr>
-        <tr><td>Start / Select</td><td>Pause · show the conversation log (skips the tutorial on Day 1)</td></tr>
+        <tr><td>L2 (hold)</td><td>Zoom in</td></tr>
+        <tr><td>R2 (hold)</td><td>Let time drift faster</td></tr>
+        <tr><td>Start</td><td>Pause · resume</td></tr>
+        <tr><td>Select</td><td>Conversation log (skips the tutorial on Day 1)</td></tr>
       </table>
+      <table class="keys" data-ctl-panel="touch" hidden>
+        <tr><td>Left thumb</td><td>Walk (a joystick appears where you touch; push far to hurry)</td></tr>
+        <tr><td>Right thumb</td><td>Swipe to look around</td></tr>
+        <tr><td>Tap a thing</td><td>Use it: pick up, pour, serve, sit, open the shutter</td></tr>
+        <tr><td>✋ big button</td><td>Interact with what's in the middle of the screen</td></tr>
+        <tr><td>Side buttons</td><td>Eat / drink · put back · radio tune &amp; volume · stand up · put down the paper</td></tr>
+        <tr><td>Tap a reply</td><td>Answer when someone talks to you</td></tr>
+        <tr><td>⏩</td><td>Let time drift faster</td></tr>
+        <tr><td>💬</td><td>Conversation log</td></tr>
+        <tr><td>❚❚</td><td>Pause</td></tr>
+      </table>
+      <p class="small">Switch control mode in Settings → Controls.</p>
       <p class="small">Nothing here is a task. Customers will tell you what they want. The cabinet shows what's left. The radio plays whether you listen or not.</p>
       <button id="bCtlBack" class="big">Back</button>
     </div>
