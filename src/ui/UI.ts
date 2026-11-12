@@ -7,7 +7,11 @@ const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
 
 /** Minimal in-world HUD: prompt, subtitles, quick-response choices, captions. */
+import { PAD_LABELS } from '../core/Gamepad';
+
 export class UI {
+  /** A controller is in use: show controller buttons instead of keys. */
+  padMode = false;
   private promptEl = $('prompt');
   private subsEl = $('subs');
   private choicesEl = $('choices');
@@ -36,8 +40,9 @@ export class UI {
   setPrompt(main: string | null, extras: { key: string; label: string }[] = []) {
     if (!main && !extras.length) { this.promptEl.classList.remove('show'); return; }
     const parts = [];
-    if (main) parts.push(`<b>E</b> ${esc(main)}`);
-    for (const x of extras) parts.push(`<b>${esc(x.key)}</b> ${esc(x.label)}`);
+    const key = (k: string) => (this.padMode ? PAD_LABELS[k] ?? k : k);
+    if (main) parts.push(`<b>${key('E')}</b> ${esc(main)}`);
+    for (const x of extras) { const k = key(x.key); parts.push(k ? `<b>${esc(k)}</b> ${esc(x.label)}` : esc(x.label)); }
     const html = parts.join('<i>·</i>');
     if (this.promptEl.innerHTML !== html) this.promptEl.innerHTML = html;
     this.promptEl.classList.add('show');
@@ -123,7 +128,7 @@ export class UI {
     const a = this.active;
     if (!a) { this.choicesEl.classList.remove('show'); this.choicesEl.innerHTML = ''; return; }
     let html = a.title ? `<div class="ct">${this.text(a.title.ml, a.title.en)}</div>` : '';
-    a.options.forEach((o, i) => { html += `<div class="opt" data-i="${i}"><b>${i + 1}</b>${this.text(o.ml, o.en)}</div>`; });
+    a.options.forEach((o, i) => { html += `<div class="opt" data-i="${i}"><b>${this.padMode ? ['↑', '→', '↓', '←'][i] : i + 1}</b>${this.text(o.ml, o.en)}</div>`; });
     if (a.timeout) html += `<div class="timer"><div></div></div>`;
     this.choicesEl.innerHTML = html;
     this.choicesEl.classList.add('show');
