@@ -84,6 +84,7 @@ export class Menus {
     const rng = (id: string, key: keyof typeof s) => { const e = $(id) as HTMLInputElement; e.value = String(s[key]); e.oninput = () => { (s as any)[key] = Number(e.value); this.changed(); }; };
     sel('sQuality', 'quality'); sel('sLang', 'lang'); sel('sWeather', 'weather');
     if (document.getElementById('sControls')) sel('sControls', 'controls');
+    if (document.getElementById('sGameMode')) sel('sGameMode', 'gameMode');
     rng('sMaster', 'master'); rng('sRadio', 'radio'); rng('sAmbient', 'ambient'); rng('sDialogue', 'dialogue'); rng('sSens', 'sensitivity'); rng('sFov', 'fov');
     const inv = $('sInvert') as HTMLInputElement; inv.checked = s.invertY; inv.onchange = () => { s.invertY = inv.checked; this.changed(); };
   }
