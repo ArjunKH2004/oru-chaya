@@ -1,4 +1,4 @@
-import { Ctx, LIMITS, json, fail, visitorHash, recentBy, cleanText, whyRejected } from '../../server/lib';
+import { Ctx, LIMITS, json, fail, visitorHash, recentBy, cleanText, whyRejected } from '../../../server/lib';
 
 /** GET /api/guestbook → the latest messages on the wall. */
 export async function onRequestGet({ env }: Ctx) {
