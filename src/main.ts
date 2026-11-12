@@ -61,6 +61,11 @@ async function boot() {
     resume();
   };
   menus.onResume = resume;
+  menus.currentMode = () => {
+    const m = Save.settings.controls ?? 'auto';
+    if (m !== 'auto') return m;
+    return game.pad.active ? 'controller' : game.input.isTouch ? 'touch' : 'keyboard';
+  };
   menus.onQuit = () => { Resume.write(game); Save.write(); location.reload(); };
   // closing the tab / browser, or switching away: save the day as it stands
   const saveNow = () => { if (game.running && !game.ended) Resume.write(game); };
