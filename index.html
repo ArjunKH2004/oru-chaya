@@ -64,6 +64,10 @@
       <h1 class="ml-title">ഒരു ചായ</h1>
       <p class="tag">A little tea shop in Kerala.</p>
       <div id="menuday" class="small"></div>
+      <div class="modes" role="radiogroup" aria-label="Game mode">
+        <button class="mode" role="radio" data-mode="shopkeeper"><b>🧑‍🍳 Shopkeeper</b><span>Run the chaayakada yourself: pour tea, serve, chat.</span></button>
+        <button class="mode" role="radio" data-mode="spectator"><b>👁 Spectator</b><span>The shop runs itself. Fly around and watch.</span></button>
+      </div>
       <button id="bPlay" class="big">Play · തുടങ്ങാം</button>
       <button id="bSettings">Settings</button>
       <button id="bMControls">Controls</button>
@@ -80,6 +84,7 @@
       <h2>ചായ ബ്രേക്ക്</h2>
       <p id="pausetime" class="small"></p>
       <button id="bResume" class="big">Resume</button>
+      <button id="bGameMode">👁 Spectator mode</button>
       <button id="bPSettings">Settings</button>
       <button id="bControls">Controls</button>
       <button id="bQuit" class="link">Back to menu</button>
@@ -100,7 +105,6 @@
         <label>Mouse sensitivity</label><input id="sSens" type="range" min="0.3" max="2.5" step="0.05" />
         <label>Field of view</label><input id="sFov" type="range" min="55" max="90" step="1" />
         <label>Invert Y</label><input id="sInvert" type="checkbox" />
-        <label>Game mode</label><select id="sGameMode"><option value="shopkeeper">Shopkeeper (run the shop)</option><option value="spectator">Spectator (watch; the shop runs itself)</option></select>
         <label>Controls</label><select id="sControls"><option value="auto">Automatic</option><option value="keyboard">Keyboard &amp; mouse</option><option value="controller">Controller</option><option value="touch">Touch (on-screen)</option></select>
         <label>Weather</label><select id="sWeather"><option value="dynamic">Dynamic monsoon</option><option value="clear">Always clear</option><option value="monsoon">Endless rain</option></select>
       </div>
@@ -131,7 +135,6 @@
         <tr><td>Middle mouse / C (hold)</td><td>Zoom in · scroll while holding to zoom more or less</td></tr>
         <tr><td>Space</td><td>Hop · stand up</td></tr>
         <tr><td>K</td><td>Skip the Day 1 tutorial</td></tr>
-        <tr><td>F3 + N</td><td>Game mode: Shopkeeper ⇄ Spectator (fly with WASD · Space/Shift · scroll for speed · click someone to see through their eyes)</td></tr>
         <tr><td>Esc</td><td>Pause · close a panel</td></tr>
       </table>
       <table class="keys" data-ctl-panel="controller" hidden>
