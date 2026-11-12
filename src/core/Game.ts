@@ -264,8 +264,6 @@ export class Game {
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.player.lookScale = 1 / this.zoomK;
     this.hands.group.visible = this.zoomK < 1.3; // the held glass would fill the screen when zoomed
-    // game mode: F3 + N switches Shopkeeper ⇄ Spectator (like Minecraft)
-    if (inp.down('F3') && inp.hit('KeyN')) this.spectator.set(!this.spectator.active);
     if (this.spectator.active) { this.spectatorFrame(dt); return; }
     // player
     if (!this.routine.readingPaper) this.player.update(dt, this.weather.wetness);
