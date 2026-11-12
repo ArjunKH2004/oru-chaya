@@ -41,12 +41,15 @@ export class Player {
     this.onStand?.();
   }
 
+  /** Set by the zoom: < 1 while zoomed in. */
+  lookScale = 1;
   get underRoof() { return this.pos.x > SHOP.minX - 0.4 && this.pos.x < SHOP.maxX + 0.4 && this.pos.z > SHOP.backZ - 0.5 && this.pos.z < SHOP.verandahZ + 0.1; }
   get insideShop() { return this.pos.x > SHOP.minX && this.pos.x < SHOP.maxX && this.pos.z > SHOP.backZ && this.pos.z < SHOP.frontZ; }
   get behindCounter() { return this.pos.z < SHOP.counterZ - 0.3 && this.insideShop; }
 
   update(dt: number, wet: number) {
-    const sens = 0.0022 * Save.settings.sensitivity;
+    // zoomed in: look slows down with the zoom, so aiming stays steady (like OptiFine)
+    const sens = 0.0022 * Save.settings.sensitivity * this.lookScale;
     this.yaw -= this.input.mouseDX * sens;
     this.pitch -= this.input.mouseDY * sens * (Save.settings.invertY ? -1 : 1);
     this.yaw -= this.input.lookDX; this.pitch -= this.input.lookDY * (Save.settings.invertY ? -1 : 1);
