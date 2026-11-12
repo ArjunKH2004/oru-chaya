@@ -30,7 +30,9 @@ export class Menus {
     };
     $('bResume').onclick = () => this.onResume?.();
     $('bPSettings').onclick = () => this.show('settings', 'pause');
-    $('bControls').onclick = () => this.show('controls', 'pause');
+    $('bControls').onclick = () => { this.showControls(); this.show('controls', 'pause'); };
+    const mc = document.getElementById('bMControls'); if (mc) mc.onclick = () => { this.showControls(); this.show('controls', 'menu'); };
+    document.querySelectorAll<HTMLButtonElement>('[data-ctl]').forEach((b) => (b.onclick = () => this.ctlTab(b.dataset.ctl!)));
     $('bQuit').onclick = () => this.onQuit?.();
     $('bSetBack').onclick = () => this.show(this.back);
     $('bCtlBack').onclick = () => this.show(this.back);
@@ -67,6 +69,13 @@ export class Menus {
     };
   }
   setDay(day: number) { $('menuday').textContent = day > 1 ? `Day ${day} · നാളെയും കട തുറക്കണം` : 'Day 1'; ($('bPlay') as HTMLButtonElement).textContent = day > 1 ? `Open the shop · Day ${day}` : 'Play · തുടങ്ങാം'; }
+  /** Controls screen: open on the tab for whatever the player is using right now. */
+  currentMode: () => string = () => 'keyboard';
+  private showControls() { this.ctlTab(this.currentMode()); }
+  private ctlTab(mode: string) {
+    document.querySelectorAll<HTMLButtonElement>('[data-ctl]').forEach((b) => { const on = b.dataset.ctl === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    document.querySelectorAll<HTMLElement>('[data-ctl-panel]').forEach((t) => (t.hidden = t.dataset.ctlPanel !== mode));
+  }
   setPauseTime(t: string) { $('pausetime').textContent = t; }
 
   private bindSettings() {
