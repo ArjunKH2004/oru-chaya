@@ -244,3 +244,10 @@ body.pad .screen input:focus, body.pad .screen select:focus, body.pad .cw-screen
 .ctl-tabs button { flex: 1 1 auto; width: auto; margin: 0; padding: 8px 10px 6px; border-radius: 999px; font-size: 14px; }
 .ctl-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 table.keys[hidden] { display: none; }
+
+/* admin access on the boards */
+.cw-tabs .cw-admin { margin-left: auto; font-size: 13px; padding: 7px 12px 5px; border-radius: 999px; background: transparent; color: #6b5a48; }
+.cw-tabs .cw-admin.on { background: #2b2118; border-color: #2b2118; color: #ffd99a; }
+.cw-adminbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 10px; padding: 6px 10px 4px; border-radius: 8px; background: #2b2118; color: #ffd99a; font-size: 13.5px; }
+.cw-adminbar button { width: auto; margin: 0; padding: 4px 10px 2px; font-size: 13px; border-radius: 999px; }
+.cw-adminbar button:disabled { opacity: .5; }
