@@ -100,6 +100,7 @@
         <label>Mouse sensitivity</label><input id="sSens" type="range" min="0.3" max="2.5" step="0.05" />
         <label>Field of view</label><input id="sFov" type="range" min="55" max="90" step="1" />
         <label>Invert Y</label><input id="sInvert" type="checkbox" />
+        <label>Game mode</label><select id="sGameMode"><option value="shopkeeper">Shopkeeper (run the shop)</option><option value="spectator">Spectator (watch; the shop runs itself)</option></select>
         <label>Controls</label><select id="sControls"><option value="auto">Automatic</option><option value="keyboard">Keyboard &amp; mouse</option><option value="controller">Controller</option><option value="touch">Touch (on-screen)</option></select>
         <label>Weather</label><select id="sWeather"><option value="dynamic">Dynamic monsoon</option><option value="clear">Always clear</option><option value="monsoon">Endless rain</option></select>
       </div>
@@ -130,6 +131,7 @@
         <tr><td>Middle mouse / C (hold)</td><td>Zoom in · scroll while holding to zoom more or less</td></tr>
         <tr><td>Space</td><td>Hop · stand up</td></tr>
         <tr><td>K</td><td>Skip the Day 1 tutorial</td></tr>
+        <tr><td>F3 + N</td><td>Game mode: Shopkeeper ⇄ Spectator (fly with WASD · Space/Shift · scroll for speed · click someone to see through their eyes)</td></tr>
         <tr><td>Esc</td><td>Pause · close a panel</td></tr>
       </table>
       <table class="keys" data-ctl-panel="controller" hidden>
