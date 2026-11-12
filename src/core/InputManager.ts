@@ -25,7 +25,13 @@ export class InputManager {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());
     document.addEventListener('pointerlockerror', () => { this.noLock = true; });
-    window.addEventListener('mouseup', () => { this.dragging = false; });
+    window.addEventListener('mouseup', (e) => { this.dragging = false; if (e.button === 1) this.middleDown = false; });
+    // middle button (press the scroll wheel) = zoom; stop the browser's autoscroll from kicking in
+    window.addEventListener('mousedown', (e) => { if (e.button === 1 && this.enabled) { e.preventDefault(); this.middleDown = true; } });
+    window.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
+    window.addEventListener('blur', () => { this.middleDown = false; });
+    // scroll wheel while zoomed adjusts how far
+    window.addEventListener('wheel', (e) => { if (this.enabled && (this.locked || this.middleDown)) this.wheel += Math.sign(e.deltaY); }, { passive: true });
     document.addEventListener('mousemove', (e) => {
       if (!this.locked && this.dragging && this.enabled) { this.mouseDX += e.movementX; this.mouseDY += e.movementY; return; }
       if (!this.locked) return;
@@ -46,10 +52,15 @@ export class InputManager {
       if (p && typeof (p as Promise<void>).catch === 'function') (p as Promise<void>).catch(() => {});
     } catch { /* ignore */ }
   }
+  /** Middle mouse button held. */
+  middleDown = false;
+  /** Scroll-wheel notches since the last frame (+ = towards you). */
+  wheel = 0;
   unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
   down(code: string) { return this.enabled && this.keys.has(code); }
   /** True only on the frame the key went down. */
   hit(code: string) { return this.enabled && this.pressed.has(code); }
   press(code: string) { this.pressed.add(code); }
-  endFrame() { this.pressed.clear(); this.mouseDX = 0; this.mouseDY = 0; this.lookDX = 0; this.lookDY = 0; }
+  endFrame() {
+    this.wheel = 0; this.pressed.clear(); this.mouseDX = 0; this.mouseDY = 0; this.lookDX = 0; this.lookDY = 0; }
 }
