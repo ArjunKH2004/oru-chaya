@@ -35,6 +35,7 @@ npm run build      # typecheck + production build into dist/
 | T (hold) | Let the day drift faster |
 | Middle mouse / C (hold) | Zoom in (scroll while holding to zoom more or less) |
 | K | Skip the Day 1 tutorial |
+| F3 + N | Switch game mode: Shopkeeper ⇄ Spectator |
 | Space | Hop / stand up · Esc pause & settings |
 
 **Controller** (any Xbox-style pad: plug it in and press a button): left stick walks
@@ -84,7 +85,7 @@ calm them down, say "you came for tea", take a side — or keep pouring.
 
 The evening monsoon shower changes everything: people run in to shelter, umbrellas,
 puddles, wet road reflections, rain louder on the tin awning than on the thatch,
-more tea. Night falls, the shop glows. After 19:36 close the shutter and get a
+more tea. Night falls, the street lamps come on, the shop glows. After 19:36 close the shutter and get a
 postcard of the day. Progress is just familiarity; the next day continues.
 
 Need a breather? Pull the shutter down any time during the day (once nobody's
@@ -94,6 +95,16 @@ outside for a bit, grumble, and wander off. Open it again whenever you're ready.
 Up to 10 customers are in and around the shop at once. When it's packed, regulars
 come by a little later; anyone waiting (for the shutter, out of the rain, or for a
 free spot at the counter) gets their own place to stand.
+
+## Spectator mode
+
+Like Minecraft's game modes: Settings → **Game mode** (or **F3 + N**) switches between
+**Shopkeeper** (you run the shop) and **Spectator**. In Spectator the computer runs the
+chaayakada: a shopkeeper opens the shutter, takes orders, pours tea, fetches snacks, takes the
+money, restocks, washes glasses and closes up at night, while you float around invisibly and
+pass through walls. **WASD** fly · **Space / Shift** up / down · **Ctrl** faster · **scroll** sets
+flying speed · **left-click** someone to see through their eyes (**Shift** to leave). Switching back
+puts you where the shopkeeper was standing.
 
 ## Continue where you left off
 
@@ -113,7 +124,8 @@ Four stations, each playing its own programme from `public/assets/stations/<stat
 on a running clock, so tuning in lands you mid-broadcast: Grama Dhwani (89.6),
 Janatha Tharangam (94.2), Keralavani (99.4) and Malanad Radio (104.8). To change a
 station's programme, replace its MP3s and update `stations.json` (file + duration).
-Station names and frequencies are in `src/audio/Radio.ts`.
+When a station plays the last item of its programme, the radio turns the dial on to the next
+station by itself. Station names and frequencies are in `src/audio/Radio.ts`.
 
 ## Every day is different
 
@@ -145,6 +157,12 @@ draws its own.
   in the tilted frame, "Day N" and the day's list in Bright Chalk.
 
 ## Hosting
+
+**Link previews:** sharing the link on WhatsApp, Instagram, X, Discord etc. shows
+`public/og-image.jpg` (1200 × 630). In Cloudflare Pages → Settings → Variables, add
+`SITE_URL` = your site's address (e.g. `https://oru-chaya.pages.dev`) so the preview tags
+use the full address; without it the build uses the deployment's own address.
+
 
 `npm run build && node scripts/host.mjs` produces `hosted/`: a single page with the
 game inlined plus its assets, suitable for a static host or a claude.ai artifact.
