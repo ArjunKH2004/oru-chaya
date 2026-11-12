@@ -238,3 +238,9 @@ body.touch #log .more { display: none; }
 /* controller: a clear focus ring on whatever the D-pad has selected */
 body.pad .screen button:focus, body.pad .cw-screen button:focus, body.pad .screen a:focus, body.pad .cw-screen a:focus,
 body.pad .screen input:focus, body.pad .screen select:focus, body.pad .cw-screen input:focus, body.pad .cw-screen select:focus, body.pad #memory button:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* controls screen: one tab per control mode */
+.ctl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+.ctl-tabs button { flex: 1 1 auto; width: auto; margin: 0; padding: 8px 10px 6px; border-radius: 999px; font-size: 14px; }
+.ctl-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+table.keys[hidden] { display: none; }
