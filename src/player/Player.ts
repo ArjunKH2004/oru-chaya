@@ -52,7 +52,7 @@ export class Player {
     const sens = 0.0022 * Save.settings.sensitivity * this.lookScale;
     this.yaw -= this.input.mouseDX * sens;
     this.pitch -= this.input.mouseDY * sens * (Save.settings.invertY ? -1 : 1);
-    this.yaw -= this.input.lookDX; this.pitch -= this.input.lookDY * (Save.settings.invertY ? -1 : 1);
+    this.yaw -= this.input.lookDX * this.lookScale; this.pitch -= this.input.lookDY * this.lookScale * (Save.settings.invertY ? -1 : 1);
     // touch look
     this.pitch = clamp(this.pitch, -1.45, 1.35);
 
