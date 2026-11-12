@@ -6,6 +6,7 @@ import { InteractionManager } from './InteractionManager';
 import { Collision } from './Collision';
 import { Save } from './Save';
 import { Resume } from './Resume';
+import { GamepadInput } from './Gamepad';
 import { events } from './Events';
 import { UI } from '../ui/UI';
 import { OrderPanel } from '../ui/OrderPanel';
@@ -73,6 +74,7 @@ export class Game {
   orderPanel!: OrderPanel;
   community!: CommunityBoards;
   tutorial!: Tutorial;
+  pad!: GamepadInput;
   radio!: Radio;
   ambient = new AmbientAudio();
   running = false;
@@ -121,6 +123,7 @@ export class Game {
     this.money = new MoneySystem(this);
     this.routine = new ShopRoutine(this);
     this.tutorial = new Tutorial(this);
+    this.pad = new GamepadInput(this);
     this.npcs = new NPCManager(this);
     this.convo = new ConversationSystem(this);
     this.orderPanel = new OrderPanel(this);
@@ -359,6 +362,7 @@ export class Game {
     const el = document.getElementById('hint')!;
     let msg = '';
     if (this.input.isTouch) msg = this.hintT < 14 ? 'Left thumb: walk · right thumb: look · tap things to use them' : '';
+    else if (this.input.padActive) msg = this.hintT < 12 ? '🎮 Left stick: walk · right stick: look · A: use · Start: pause' : '';
     else if (!this.input.locked) msg = this.input.noLock ? 'Drag with the mouse to look around · Esc to pause' : 'Click to look around · Esc to pause';
     else if (this.tutorial.active) msg = '';
     else if (!this.routine.open && !this.routine.onBreak && this.hintT > 12) msg = 'The shutter is still down — walk to it and press E';
