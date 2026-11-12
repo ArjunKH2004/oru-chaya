@@ -45,6 +45,12 @@ export class FoodSystem {
   take(id: SnackId): THREE.Object3D | null {
     if (this.stock[id] <= 0) return null;
     this.stock[id]--;
+    // just ran out, and there's more in the crate: say where
+    if (this.stock[id] === 0 && this.reserve[id] > 0) {
+      const d = SNACKS[id];
+      this.game.ui.note(`${d.en} ran out. There's more in the wooden crate on the back bench (left corner): press E on it to restock.`,
+        `${d.ml} തീർന്നു. പിന്നിലെ ബെഞ്ചിലെ പെട്ടിയിൽ ഇനിയുമുണ്ട്.`, 6);
+    }
     const list = this.meshes.get(id)!; const m = list.pop()!;
     m.parent?.remove(m);
     Sfx.rustle(m.position, 2);
@@ -56,6 +62,8 @@ export class FoodSystem {
     Sfx.rustle(this.game.shop.trays[0].center, 2);
   }
   get anyReserve() { return SNACK_ORDER.some((id) => this.reserve[id] > 0 && this.stock[id] < SNACKS[id].perTray); }
+  /** Something's out on the tray but there's more in the crate. */
+  get needsRestock() { return SNACK_ORDER.some((id) => this.stock[id] === 0 && this.reserve[id] > 0); }
   get lowItems() { return SNACK_ORDER.filter((id) => this.stock[id] <= 1); }
 
   private registerInteractions() {
@@ -65,9 +73,9 @@ export class FoodSystem {
       g.interact.register({
         id: `tray-${t.id}`, objects: [t.hitbox], range: 2.4,
         prompt: () => {
-          if (!g.player.behindCounter) return `${def.ml} · ${this.stock[t.id] ? this.stock[t.id] + ' left' : 'none left'}`;
+          if (!g.player.behindCounter) return `${def.ml} · ${this.stock[t.id] ? this.stock[t.id] + ' left' : this.reserve[t.id] > 0 ? 'none left · more in the crate' : 'none left'}`;
           if (g.hands.findSnack(t.id)) return `Put the ${def.en} back · തിരികെ വെക്കാം`;
-          if (this.stock[t.id] <= 0) return `${def.ml} തീർന്നു — none left`;
+          if (this.stock[t.id] <= 0) return this.reserve[t.id] > 0 ? `${def.ml} തീർന്നു — none left · restock from the crate (back left)` : `${def.ml} തീർന്നു — none left today`;
           if (g.hands.full) return `${def.ml} (hands full)`;
           return `Take a ${def.en} · ${def.ml}`;
         },
@@ -104,6 +112,7 @@ export class FoodSystem {
 
   startRestock() {
     if (this.restocking || !this.anyReserve) return;
+    this.game.save.setFlag('restockedOnce');
     const q: SnackId[] = [];
     for (const id of SNACK_ORDER) {
       let room = SNACKS[id].perTray - this.stock[id];
