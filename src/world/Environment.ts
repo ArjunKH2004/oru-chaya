@@ -22,7 +22,7 @@ export function customImage(path: string, mat: THREE.MeshStandardMaterial) {
 export class Environment {
   root = new THREE.Group();          // static stuff (batched later)
   dynamic = new THREE.Group();       // things that must stay separate
-  lights: { streetLight: THREE.PointLight; shrineLamp: THREE.PointLight; streetBulbMat: THREE.MeshStandardMaterial; shrineFlame: THREE.MeshStandardMaterial };
+  lights: { streetLight: THREE.PointLight; shrineLamp: THREE.PointLight; streetBulbMat: THREE.MeshStandardMaterial; shrineFlame: THREE.MeshStandardMaterial; poleLights: THREE.PointLight[]; poolMat: THREE.MeshBasicMaterial };
   houseWindows: THREE.MeshStandardMaterial;
 
   constructor(private m: Mats, private col: Collision, weather: Weather) {
@@ -40,13 +40,23 @@ export class Environment {
     const streetLight = new THREE.PointLight(0xffd29a, 0, 22, 1.6);
     streetLight.position.set(JUNCTION_X + 2.4, 6.6, 6.5);
     this.dynamic.add(streetLight);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), streetBulbMat); bulb.position.copy(streetLight.position).add(V(0, 0.1, 0)); bulb.userData.keep = true; this.dynamic.add(bulb);
+    // a lamp on every pole: the bulb glows at night, and a soft pool of light sits on the road below.
+    // Only the junction and the two poles by the shop cast real light (cheap on phones).
+    const poolTex = (() => { const [c, g] = makeCanvas(128, 128); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,150,0.9)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.35)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return canvasToTexture(c); })();
+    const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4 });
+    const poleLights: THREE.PointLight[] = [];
+    for (const lp of this.lampHeads) {
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.05, 10), streetBulbMat); bulb.position.copy(lp).add(V(0, -0.1, 0)); bulb.userData.keep = true; this.dynamic.add(bulb);
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.set(lp.x, 0.03, lp.z + 0.4); pool.userData.keep = true; this.dynamic.add(pool);
+      if (Math.abs(lp.x) < 12) { const l = new THREE.PointLight(0xffd29a, 0, 18, 1.7); l.position.copy(lp).add(V(0, -0.3, 0)); this.dynamic.add(l); poleLights.push(l); }
+      if (Math.abs(lp.x - (JUNCTION_X + 2.4)) < 0.2) streetLight.position.copy(lp).add(V(0, -0.3, 0));
+    }
     const shrineFlame = new THREE.MeshStandardMaterial({ color: 0xffb040, emissive: 0xff9a20, emissiveIntensity: 1.5 });
     const shrineLamp = new THREE.PointLight(0xff9a40, 0, 6, 2);
     shrineLamp.position.set(JUNCTION_X - 4.2, 1.2, 4.6);
     this.dynamic.add(shrineLamp);
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 6), shrineFlame); flame.position.set(JUNCTION_X - 4.2, 1.05, 4.75); flame.userData.keep = true; this.dynamic.add(flame);
-    this.lights = { streetLight, shrineLamp, streetBulbMat, shrineFlame };
+    this.lights = { streetLight, shrineLamp, streetBulbMat, shrineFlame, poleLights, poolMat };
   }
 
   private ground(weather: Weather) {
@@ -270,6 +280,7 @@ export class Environment {
     this.col.add(BUS_STOP.x + 1.9, BUS_STOP.z - 0.95, BUS_STOP.x + 2.1, BUS_STOP.z + 0.8);
   }
 
+  private lampHeads: THREE.Vector3[] = [];
   private poles() {
     const m = this.m;
     const xs = [-52, -37, JUNCTION_X + 2.4, -8, 8, 23, 38, 53];
@@ -282,11 +293,11 @@ export class Environment {
       for (const dx of [-0.65, 0, 0.65]) cyl(0.04, 0.05, 0.12, m.white, x + dx, 7.5, z, this.root, 6);
       tops.push(V(x, 7.55, z));
       this.col.add(x - 0.15, z - 0.15, x + 0.15, z + 0.15);
-      if (Math.abs(x - (JUNCTION_X + 2.4)) < 0.1) {
-        // street light arm
-        box(0.06, 0.06, 0.9, m.black, x, 6.75, z + 0.45, this.root);
-        const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.2, 10, 1, true), m.black); shade.position.set(x, 6.7, z + 0.5); this.root.add(shade);
-      }
+      // street lamp: a curved steel arm reaching out over the road, with a flat lamp head
+      const arm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(x, 6.2, z + 0.12), V(x, 7.0, z + 0.4), V(x, 6.85, z + 1.5)), 10, 0.035, 6), m.steel);
+      arm.castShadow = true; this.root.add(arm);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.55), m.steel); head.position.set(x, 6.82, z + 1.62); head.rotation.x = 0.12; this.root.add(head);
+      this.lampHeads.push(V(x, 6.82, z + 1.62));
     }
     // sagging wires between poles
     for (const off of [-0.65, 0, 0.65]) {
