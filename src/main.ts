@@ -57,11 +57,12 @@ async function boot() {
     const first = !game.running;
     if (first && saved) Resume.apply(game, saved);
     if (first) game.start();
-    if (first && Save.settings.gameMode === 'spectator') game.spectator.set(true, true);
+    game.spectator.set(Save.settings.gameMode === 'spectator', first); // the mode picked on the main menu
     if (first && saved) { Resume.afterStart(game, saved); game.ui.note('Picked up where you left off.', 'നിർത്തിയിടത്തുനിന്ന് തുടരുന്നു.', 3); saved = null; }
     resume();
   };
   menus.onResume = resume;
+  menus.onToggleMode = () => { game.spectator.set(!game.spectator.active); resume(); };
   menus.currentMode = () => {
     const m = Save.settings.controls ?? 'auto';
     if (m !== 'auto') return m;
@@ -72,11 +73,12 @@ async function boot() {
   const saveNow = () => { if (game.running && !game.ended) Resume.write(game); };
   window.addEventListener('pagehide', saveNow);
   window.addEventListener('beforeunload', saveNow);
-  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); applyControls(game); if (game.running) game.spectator.set(Save.settings.gameMode === 'spectator'); };
+  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); applyControls(game); };
   game.onPause = () => {
     if (game.ended) return;
     game.paused = true; game.input.unlock(); suspendAudio();
     menus.setPauseTime(`${game.time.format()} · ${game.time.format(undefined, true)} · Day ${Save.day}`);
+    menus.setModeLabel(game.spectator.active);
     menus.show('pause', 'pause');
   };
   // switching tabs pauses (and silences) the game
