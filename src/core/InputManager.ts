@@ -20,7 +20,7 @@ export class InputManager {
   constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', (e) => {
       if (!this.enabled) return;
-      if (['Space', 'Tab', 'F3'].includes(e.code)) e.preventDefault(); // F3 is the game-mode key (F3 + N), not the browser's find
+      if (['Space', 'Tab'].includes(e.code)) e.preventDefault();
       if (!this.keys.has(e.code)) this.pressed.add(e.code);
       this.keys.add(e.code);
     });
