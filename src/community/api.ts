@@ -34,7 +34,27 @@ export const CommunityApi = {
   anyoneCanMove: false,
   /** The edit key for a sticker this browser stuck (null if it isn't yours). */
   keyFor(id: string): string | null { return myKeys()[id] ?? null; },
-  canMove(id: string) { return this.anyoneCanMove || !!this.keyFor(id); },
+  canMove(id: string) { return this.anyoneCanMove || this.isAdmin || !!this.keyFor(id); },
+  /** Set from admin.html ("Give this browser admin access"): lets this browser move any note or sticker. */
+  get adminToken(): string { try { return localStorage.getItem('oruchaya.adminToken') ?? ''; } catch { return ''; } },
+  get isAdmin() { return !!this.adminToken; },
+  dropAdmin() { try { localStorage.removeItem('oruchaya.adminToken'); } catch { /* */ } },
+  /** Check an admin code with the server; remember it on this browser if it's right. */
+  async unlockAdmin(code: string): Promise<boolean> {
+    try {
+      const r = await fetch(`${BASE}/admin`, { headers: { authorization: `Bearer ${code}` }, cache: 'no-store' });
+      if (!r.ok) return false;
+      try { localStorage.setItem('oruchaya.adminToken', code); } catch { /* */ }
+      return true;
+    } catch { return false; }
+  },
+  /** Admin: take a note or sticker off the wall (it can be shown again from admin.html). */
+  remove(kind: 'message' | 'sticker', id: string | number) {
+    return send('/admin', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${this.adminToken}` }, body: JSON.stringify({ kind, id, action: 'hide' }) });
+  },
+  moveNote(id: number, x: number, y: number, rot: number) {
+    return send(`/guestbook/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `Bearer ${this.adminToken}` }, body: JSON.stringify({ x, y, rot }) });
+  },
   async messages(): Promise<WallMessage[] | null> {
     const d = await getJSON<{ messages: WallMessage[] }>('/guestbook');
     this.online = !!d; return d?.messages ?? null;
@@ -56,6 +76,6 @@ export const CommunityApi = {
     });
   },
   moveSticker(id: string, x: number, y: number, rot: number) {
-    return send(`/stickers/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: this.keyFor(id) ?? '', x, y, rot }) });
+    return send(`/stickers/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json', ...(this.isAdmin ? { authorization: `Bearer ${this.adminToken}` } : {}) }, body: JSON.stringify({ key: this.keyFor(id) ?? '', x, y, rot }) });
   },
 };
