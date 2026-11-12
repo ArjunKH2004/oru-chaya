@@ -12,9 +12,18 @@ export class Menus {
   onResume?: () => void;
   onQuit?: () => void;
   onSettingsChanged?: () => void;
+  onToggleMode?: () => void;
+  onModeChosen?: () => void;
+  /** Pause menu: the game-mode button says what pressing it will do. */
+  setModeLabel(spectating: boolean) { const b = document.getElementById('bGameMode'); if (b) b.textContent = spectating ? '🧑‍🍳 Back to running the shop' : '👁 Spectator mode (watch the shop run itself)'; }
 
   constructor() {
     $('bPlay').onclick = () => this.onPlay?.();
+    // game mode, chosen before you play
+    const modes = [...document.querySelectorAll<HTMLButtonElement>('.mode')];
+    const pick = (m: string) => { modes.forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); };
+    modes.forEach((b) => (b.onclick = () => { Save.settings.gameMode = b.dataset.mode as 'shopkeeper' | 'spectator'; Save.writeSettings(); pick(b.dataset.mode!); this.onModeChosen?.(); }));
+    pick(Save.settings.gameMode ?? 'shopkeeper');
     // Esc again closes the pause menu (and steps back out of settings / controls / about)
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.repeat || performance.now() - this.shownAt < 250) return;
@@ -29,6 +38,7 @@ export class Menus {
       Resume.clear(); Save.reset(); location.reload();
     };
     $('bResume').onclick = () => this.onResume?.();
+    const gm = document.getElementById('bGameMode'); if (gm) gm.onclick = () => this.onToggleMode?.();
     $('bPSettings').onclick = () => this.show('settings', 'pause');
     $('bControls').onclick = () => { this.showControls(); this.show('controls', 'pause'); };
     const mc = document.getElementById('bMControls'); if (mc) mc.onclick = () => { this.showControls(); this.show('controls', 'menu'); };
@@ -84,7 +94,6 @@ export class Menus {
     const rng = (id: string, key: keyof typeof s) => { const e = $(id) as HTMLInputElement; e.value = String(s[key]); e.oninput = () => { (s as any)[key] = Number(e.value); this.changed(); }; };
     sel('sQuality', 'quality'); sel('sLang', 'lang'); sel('sWeather', 'weather');
     if (document.getElementById('sControls')) sel('sControls', 'controls');
-    if (document.getElementById('sGameMode')) sel('sGameMode', 'gameMode');
     rng('sMaster', 'master'); rng('sRadio', 'radio'); rng('sAmbient', 'ambient'); rng('sDialogue', 'dialogue'); rng('sSens', 'sensitivity'); rng('sFov', 'fov');
     const inv = $('sInvert') as HTMLInputElement; inv.checked = s.invertY; inv.onchange = () => { s.invertY = inv.checked; this.changed(); };
   }
