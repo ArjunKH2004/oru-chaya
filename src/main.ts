@@ -66,7 +66,7 @@ async function boot() {
   const saveNow = () => { if (game.running && !game.ended) Resume.write(game); };
   window.addEventListener('pagehide', saveNow);
   window.addEventListener('beforeunload', saveNow);
-  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); };
+  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); applyControls(game); };
   game.onPause = () => {
     if (game.ended) return;
     game.paused = true; game.input.unlock(); suspendAudio();
@@ -86,10 +86,18 @@ async function boot() {
   (window as any).__game = game; // handy for debugging in the console
 }
 
-function setupTouch(game: Game) {
-  if (!('ontouchstart' in window) || !matchMedia('(pointer: coarse)').matches) return;
-  new TouchControls(game);
+let touch: TouchControls | null = null;
+/** Settings → Controls: automatic, or always keyboard & mouse / controller / touch. */
+function applyControls(game: Game) {
+  const mode = Save.settings.controls ?? 'auto';
+  const touchDevice = 'ontouchstart' in window && matchMedia('(pointer: coarse)').matches;
+  const wantTouch = mode === 'touch' || (mode === 'auto' && touchDevice);
+  if (wantTouch && !touch) touch = new TouchControls(game);
+  document.body.classList.toggle('touch', wantTouch);
+  game.input.isTouch = wantTouch;
+  game.pad.configure(mode);
 }
+function setupTouch(game: Game) { applyControls(game); }
 
 boot().catch((e) => {
   console.error(e);
