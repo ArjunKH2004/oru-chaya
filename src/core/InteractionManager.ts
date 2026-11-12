@@ -17,6 +17,8 @@ export interface Interactable {
 /** Centre-screen raycast against registered interactables; drives the subtle prompt. */
 export class InteractionManager {
   private list: Interactable[] = [];
+  /** Run an interactable by id (the spectator-mode shopkeeper uses the same tools you do). */
+  use(id: string) { this.list.find((x) => x.id === id)?.interact(); }
   private targets: THREE.Object3D[] = [];
   private owner = new Map<THREE.Object3D, Interactable>();
   private ray = new THREE.Raycaster();
