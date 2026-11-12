@@ -317,6 +317,8 @@ export class Game {
     const dark = this.lighting.darkness;
     this.env.houseWindows.emissiveIntensity = dark * 1.4;
     this.env.lights.streetLight.intensity = dark * 26; this.env.lights.streetBulbMat.emissiveIntensity = dark * 4;
+    for (const l of this.env.lights.poleLights) l.intensity = dark * 22;
+    this.env.lights.poolMat.opacity = dark * 0.75;
     this.env.lights.shrineLamp.intensity = dark * 3 + 0.2; this.env.lights.shrineFlame.emissiveIntensity = 1 + Math.random() * 0.6;
     this.sm.renderer.toneMappingExposure = 1.0 + dark * 0.25;
     // distant hills: hazy blue-green, tinted by the sky rather than fogged out
