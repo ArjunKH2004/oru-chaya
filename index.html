@@ -84,6 +84,7 @@
         <label>Mouse sensitivity</label><input id="sSens" type="range" min="0.3" max="2.5" step="0.05" />
         <label>Field of view</label><input id="sFov" type="range" min="55" max="90" step="1" />
         <label>Invert Y</label><input id="sInvert" type="checkbox" />
+        <label>Controls</label><select id="sControls"><option value="auto">Automatic</option><option value="keyboard">Keyboard &amp; mouse</option><option value="controller">Controller</option><option value="touch">Touch (on-screen)</option></select>
         <label>Weather</label><select id="sWeather"><option value="dynamic">Dynamic monsoon</option><option value="clear">Always clear</option><option value="monsoon">Endless rain</option></select>
       </div>
       <p class="small" id="qualnote">Graphics changes apply when the day (re)starts.</p>
@@ -109,6 +110,16 @@
         <tr><td>Middle mouse / C (hold)</td><td>Zoom in · scroll while holding to zoom more or less</td></tr>
         <tr><td>Space</td><td>Hop · stand up</td></tr>
         <tr><td>Esc</td><td>Pause</td></tr>
+        <tr><td colspan="2" style="padding-top:10px"><b>🎮 Controller</b></td></tr>
+        <tr><td>Left stick · L3</td><td>Walk · click to hurry</td></tr>
+        <tr><td>Right stick · R3</td><td>Look · click to hop / stand up</td></tr>
+        <tr><td>A</td><td>Interact / pick up / serve / sit</td></tr>
+        <tr><td>B</td><td>Put back · back out of menus</td></tr>
+        <tr><td>X / Y</td><td>Eat or drink · tune the radio</td></tr>
+        <tr><td>D-pad ↑ → ↓ ←</td><td>Reply 1 · 2 · 3 · 4 (moves between buttons in menus)</td></tr>
+        <tr><td>L1 / R1</td><td>Conversation log: older / newer</td></tr>
+        <tr><td>L2 / R2 (hold)</td><td>Zoom · let time drift faster</td></tr>
+        <tr><td>Start / Select</td><td>Pause · show the conversation log (skips the tutorial on Day 1)</td></tr>
       </table>
       <p class="small">Nothing here is a task. Customers will tell you what they want. The cabinet shows what's left. The radio plays whether you listen or not.</p>
       <button id="bCtlBack" class="big">Back</button>
