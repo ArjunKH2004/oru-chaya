@@ -254,3 +254,11 @@ table.keys[hidden] { display: none; }
 
 /* spectator: the shopkeeper answers for you, so no reply buttons */
 body.spectating #choices { display: none !important; }
+
+/* main menu: game mode picker */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+.modes .mode { margin: 0; padding: 10px 10px 8px; text-align: left; display: flex; flex-direction: column; gap: 3px; border-radius: 10px; }
+.modes .mode b { font-size: 15px; }
+.modes .mode span { font-size: 12.5px; line-height: 1.3; color: #6b5a48; }
+.modes .mode.on { border: 2px solid var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(138,47,34,.15); }
+@media (max-width: 420px) { .modes { grid-template-columns: 1fr; } }
