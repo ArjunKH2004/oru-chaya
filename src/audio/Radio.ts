@@ -21,7 +21,7 @@ export const STATIONS: Station[] = [
   { freq: 104.8, name: 'Malanad Radio', nameMl: 'മലനാട് റേഡിയോ', slug: 'malanad-radio', tracks: [], total: 0, offset: 0 },
 ];
 
-interface Playing { station: Station; token: number; src: AudioBufferSourceNode | null; endsAt: number }
+interface Playing { station: Station; token: number; src: AudioBufferSourceNode | null; endsAt: number; i: number; gap: boolean }
 
 export class Radio {
   on = false;
@@ -131,15 +131,15 @@ export class Radio {
     if (!s.tracks.length) return;
     const token = ++this.token;
     const p = this.position(s);
-    if (p.gapLeft > 0) { this.cur = { station: s, token, src: null, endsAt: audio.now + p.gapLeft }; return; }
-    this.cur = { station: s, token, src: null, endsAt: Infinity }; // loading
+    if (p.gapLeft > 0) { this.cur = { station: s, token, src: null, endsAt: audio.now + p.gapLeft, i: p.i, gap: true }; return; }
+    this.cur = { station: s, token, src: null, endsAt: Infinity, i: p.i, gap: false }; // loading
     void this.decode(s.tracks[p.i].f).then((buf) => {
       if (!buf || !this.cur || this.cur.token !== token) return;
       const q = this.position(s); // time moved on while loading
       const at = q.i === p.i ? q.at : 0;
       const src = audio.ctx.createBufferSource(); src.buffer = buf; src.connect(this.input);
       src.start(audio.now, Math.min(at, buf.duration - 0.05));
-      this.cur = { station: s, token, src, endsAt: audio.now + (buf.duration - at) };
+      this.cur = { station: s, token, src, endsAt: audio.now + (buf.duration - at), i: p.i, gap: false };
     });
     if (this.announced !== s) {
       this.announced = s;
@@ -161,6 +161,15 @@ export class Radio {
     this.minutesPlayed += gameMinutes;
     const s = this.nearestStation;
     if (sig < 0.15) { if (this.cur) this.stop(); this.announced = null; return; }
+    // the station's programme just played its last item: move the dial on to the next station
+    if (this.cur && this.cur.station === s && t >= this.cur.endsAt && this.cur.i === s.tracks.length - 1 && STATIONS.length > 1) {
+      this.stop();
+      this.stationIndex = (STATIONS.indexOf(s) + 1) % STATIONS.length;
+      this.targetDial = this.station.freq;
+      events.emit('radio:caption', { ml: `${s.nameMl} തീർന്നു · ${this.station.nameMl}`, en: `${s.name} signed off · tuning to ${this.station.name}`, station: `${this.station.freq.toFixed(1)} FM` });
+      this.announced = this.station;
+      return;
+    }
     if (!this.cur || this.cur.station !== s || t >= this.cur.endsAt) this.tuneIn(s);
   }
 }
