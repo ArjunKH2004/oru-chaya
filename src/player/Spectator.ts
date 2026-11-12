@@ -1,0 +1,126 @@
+import * as THREE from 'three';
+import type { Game } from '../core/Game';
+import type { NPC } from '../npc/NPC';
+import { Save } from '../core/Save';
+import { clamp } from '../core/Random';
+import { AutoKeeper } from './AutoKeeper';
+
+/**
+ * Spectator game mode (like Minecraft's): an invisible camera that flies and passes through
+ * everything. WASD fly · Space up · Shift down · Ctrl faster · scroll wheel = flying speed.
+ * Left-click a person to see through their eyes; Shift leaves their view. F3 + N switches mode.
+ * Nothing can be picked up or used, and nobody notices you; the day carries on around you.
+ */
+export class Spectator {
+  active = false;
+  private pos = new THREE.Vector3();
+  private vel = new THREE.Vector3();
+  private speed = 1;                    // scroll-wheel multiplier, 0.1–5 like Minecraft
+  private following: NPC | null = null;
+  private saved: { pos: THREE.Vector3; yaw: number; pitch: number } | null = null;
+  private ray = new THREE.Raycaster();
+
+  keeper: AutoKeeper;
+  constructor(private game: Game) { this.keeper = new AutoKeeper(game); }
+
+  /** Switch between Shopkeeper and Spectator. */
+  set(on: boolean, quiet = false) {
+    if (on === this.active) return;
+    const g = this.game, p = g.player;
+    if (on) {
+      if (p.sitting) p.stand();
+      if (g.routine.readingPaper) g.routine.closePaper();
+      this.saved = { pos: p.pos.clone(), yaw: p.yaw, pitch: p.pitch };
+      this.pos.copy(g.camera.position); this.vel.set(0, 0, 0);
+      this.active = true;
+      this.keeper.start(); // the computer takes over the shop
+      if (!quiet) g.ui.note('Spectator mode · F3 + N to go back', 'സ്പെക്റ്റേറ്റർ മോഡ്', 2.5);
+    } else {
+      if (this.following) this.following.model.head.visible = true;
+      this.following = null;
+      const kp = this.keeper.body.pos.clone();
+      this.keeper.stop();
+      if (this.saved) this.saved.pos.copy(kp); // you take over where the shopkeeper was standing
+      if (this.saved) { p.pos.copy(this.saved.pos); p.yaw = this.saved.yaw; p.pitch = this.saved.pitch; } // back where you were, never stuck in a wall
+      this.active = false;
+      if (!quiet) g.ui.note('Shopkeeper mode', 'കടക്കാരൻ മോഡ്', 2);
+    }
+    g.hands.group.visible = !on;
+    g.ui.setPrompt(null);
+    document.body.classList.toggle('spectating', on);
+    Save.settings.gameMode = on ? 'spectator' : 'shopkeeper'; Save.writeSettings();
+    const sel = document.getElementById('sGameMode') as HTMLSelectElement | null; if (sel) sel.value = Save.settings.gameMode;
+  }
+
+  update(dt: number) {
+    const g = this.game, inp = g.input, p = g.player, cam = g.camera;
+    this.keeper.update(dt);
+    // look (same feel as walking, incl. the zoom slowdown)
+    const sens = 0.0022 * Save.settings.sensitivity * p.lookScale;
+    p.yaw -= inp.mouseDX * sens + inp.lookDX * p.lookScale;
+    p.pitch -= (inp.mouseDY * sens + inp.lookDY * p.lookScale) * (Save.settings.invertY ? -1 : 1);
+    p.pitch = clamp(p.pitch, -1.55, 1.55);
+    // flying speed on the scroll wheel (unless the zoom is using it)
+    if (inp.wheel && !(inp.middleDown || inp.down('KeyC'))) {
+      this.speed = clamp(this.speed * (inp.wheel < 0 ? 1.25 : 0.8), 0.1, 5);
+      g.ui.note(`Flying speed ×${this.speed.toFixed(1)}`, undefined, 1);
+    }
+    // seeing through someone's eyes
+    if (this.following) {
+      const n = this.following;
+      if (!n.present || inp.down('ShiftLeft') || inp.down('ShiftRight')) { this.leaveFollow(); }
+      else {
+        const head = n.headPos; head.y += 0.02;
+        const fwd = new THREE.Vector3(Math.sin(n.rotY), 0, Math.cos(n.rotY));
+        cam.position.copy(head).addScaledVector(fwd, 0.14);
+        cam.rotation.set(0, n.rotY + Math.PI + (n.model.lookYaw ?? 0), 0, 'YXZ');
+        n.model.head.visible = false; // don't see the inside of their own head
+        this.pos.copy(cam.position);
+        return;
+      }
+    }
+    // fly
+    const f = new THREE.Vector3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)), r = new THREE.Vector3(-f.z, 0, f.x);
+    const wish = new THREE.Vector3();
+    if (inp.down('KeyW') || inp.down('ArrowUp')) wish.add(f);
+    if (inp.down('KeyS') || inp.down('ArrowDown')) wish.sub(f);
+    if (inp.down('KeyD') || inp.down('ArrowRight')) wish.add(r);
+    if (inp.down('KeyA') || inp.down('ArrowLeft')) wish.sub(r);
+    wish.x += r.x * inp.touchMove.x + f.x * inp.touchMove.y; wish.z += r.z * inp.touchMove.x + f.z * inp.touchMove.y;
+    if (wish.lengthSq() > 1) wish.normalize();
+    if (inp.down('Space')) wish.y += 1;
+    if (inp.down('ShiftLeft') || inp.down('ShiftRight')) wish.y -= 1;
+    const fast = inp.down('ControlLeft') || inp.down('ControlRight') || inp.touchRun;
+    wish.multiplyScalar(6 * this.speed * (fast ? 2 : 1));
+    this.vel.lerp(wish, Math.min(1, dt * 8));
+    this.pos.addScaledVector(this.vel, dt);
+    this.pos.set(clamp(this.pos.x, -70, 70), clamp(this.pos.y, 0.2, 45), clamp(this.pos.z, -50, 60));
+    cam.position.copy(this.pos);
+    cam.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
+    // left-click someone to see through their eyes
+    if (inp.hit('Mouse0')) {
+      cam.updateMatrixWorld(); g.scene.updateMatrixWorld();
+      this.ray.setFromCamera(new THREE.Vector2(0, 0), cam); this.ray.far = 40;
+      const people = [...g.npcs.present(), this.keeper.body];
+      const hits = this.ray.intersectObjects(people.map((n) => n.model.root), true);
+      if (hits.length) {
+        const o = hits[0].object;
+        const who = people.find((n) => { let x: THREE.Object3D | null = o; while (x) { if (x === n.model.root) return true; x = x.parent; } return false; });
+        if (who) { this.following = who; g.ui.note(`Watching ${who.name} · Shift to leave`, `${who.nameMl}`, 2.5); }
+      }
+    }
+  }
+
+  private leaveFollow() {
+    const n = this.following; this.following = null;
+    if (n) n.model.head.visible = true;
+    // carry on flying from their eyes, looking where they looked
+    this.game.player.yaw = this.game.camera.rotation.y; this.game.player.pitch = 0;
+  }
+
+  get hint() {
+    return this.following
+      ? `Watching ${this.following.name} · Shift to leave`
+      : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · F3 + N: back'; 
+  }
+}
