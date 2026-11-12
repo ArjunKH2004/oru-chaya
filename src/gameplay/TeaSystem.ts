@@ -35,6 +35,8 @@ export class TeaSystem {
     game.steam.addEmitter(() => (game.shop.flames[1].visible ? game.shop.milkPan.position.clone().add(V(0, 0.12, 0)) : null), 1.2, 0.12);
   }
 
+  /** An unused clean glass goes back on the tray. */
+  returnClean() { this.clean++; this.layoutTray(); }
   private layoutTray() {
     for (const g of this.trayGlasses) g.group.parent?.remove(g.group);
     this.trayGlasses = [];
