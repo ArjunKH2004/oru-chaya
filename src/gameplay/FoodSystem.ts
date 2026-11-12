@@ -63,6 +63,7 @@ export class FoodSystem {
   }
   get anyReserve() { return SNACK_ORDER.some((id) => this.reserve[id] > 0 && this.stock[id] < SNACKS[id].perTray); }
   /** Something's out on the tray but there's more in the crate. */
+  get isRestocking() { return !!this.restocking; }
   get needsRestock() { return SNACK_ORDER.some((id) => this.stock[id] === 0 && this.reserve[id] > 0); }
   get lowItems() { return SNACK_ORDER.filter((id) => this.stock[id] <= 1); }
 
