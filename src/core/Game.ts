@@ -7,6 +7,7 @@ import { Collision } from './Collision';
 import { Save } from './Save';
 import { Resume } from './Resume';
 import { GamepadInput } from './Gamepad';
+import { Spectator } from '../player/Spectator';
 import { events } from './Events';
 import { UI } from '../ui/UI';
 import { OrderPanel } from '../ui/OrderPanel';
@@ -75,6 +76,7 @@ export class Game {
   community!: CommunityBoards;
   tutorial!: Tutorial;
   pad!: GamepadInput;
+  spectator!: Spectator;
   radio!: Radio;
   ambient = new AmbientAudio();
   running = false;
@@ -124,6 +126,7 @@ export class Game {
     this.routine = new ShopRoutine(this);
     this.tutorial = new Tutorial(this);
     this.pad = new GamepadInput(this);
+    this.spectator = new Spectator(this);
     this.npcs = new NPCManager(this);
     this.convo = new ConversationSystem(this);
     this.orderPanel = new OrderPanel(this);
@@ -261,6 +264,9 @@ export class Game {
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.player.lookScale = 1 / this.zoomK;
     this.hands.group.visible = this.zoomK < 1.3; // the held glass would fill the screen when zoomed
+    // game mode: F3 + N switches Shopkeeper ⇄ Spectator (like Minecraft)
+    if (inp.down('F3') && inp.hit('KeyN')) this.spectator.set(!this.spectator.active);
+    if (this.spectator.active) { this.spectatorFrame(dt); return; }
     // player
     if (!this.routine.readingPaper) this.player.update(dt, this.weather.wetness);
     const moving = Math.min(1, Math.hypot(this.player.vel.x, this.player.vel.z) / 3);
@@ -290,6 +296,17 @@ export class Game {
     if (inp.hit('KeyQ') && focus?.id !== 'radio' && nearRadio) this.tuneRadio();
     if (inp.hit('BracketRight') && nearRadio) { this.radio.setVolume(this.radio.volume + 0.15); Sfx.click(SPOTS.radio); }
     if (inp.hit('BracketLeft') && nearRadio) { this.radio.setVolume(this.radio.volume - 0.15); Sfx.click(SPOTS.radio); }
+    this.worldUpdate(dt);
+    // end of the day (the shop never shuts itself: closing the shutter is the player's call)
+    if (this.routine.endRequested && !this.ended) this.endDay();
+    // autosave the day in progress (plus the long-term memory) every few seconds
+    this.saveT += dt; if (this.saveT > 8) { this.saveT = 0; Resume.write(this); }
+    inp.endFrame();
+  }
+
+  /** Everything that runs whatever mode you're in. */
+  private worldUpdate(dt: number) {
+    const hour = this.time.hour;
     // systems
     this.food.update(dt);
     this.tea.update(dt);
@@ -329,10 +346,17 @@ export class Game {
     this.ambient.update(dt, { rain: this.weather.rain, hour, fanSpeed: this.routine.fanSpeed, stoveOn: this.routine.stoveOn, crowd: this.npcs.crowd(), underRoof: this.player.underRoof, listener: this.player.pos });
     audio.updateListener(this.camera);
     this.hints(dt);
-    // end of the day
+  }
+
+  /** Spectator frame: fly about; the world runs on, nothing can be used. */
+  private spectatorFrame(dt: number) {
+    const inp = this.input;
+    this.spectator.update(dt);
+    if (inp.hit('KeyZ')) this.ui.logUp();
+    if (inp.hit('KeyX')) this.ui.logDown();
+    for (let i = 0; i < 4; i++) if (inp.hit(`Digit${i + 1}`) || inp.hit(`Numpad${i + 1}`)) this.ui.pick(i);
+    this.worldUpdate(dt);
     if (this.routine.endRequested && !this.ended) this.endDay();
-    // the shop never shuts itself: closing the shutter is the player's call
-    // autosave the day in progress (plus the long-term memory) every few seconds
     this.saveT += dt; if (this.saveT > 8) { this.saveT = 0; Resume.write(this); }
     inp.endFrame();
   }
@@ -363,7 +387,8 @@ export class Game {
     const hour = this.time.hour;
     const el = document.getElementById('hint')!;
     let msg = '';
-    if (this.input.isTouch) msg = this.hintT < 14 ? 'Left thumb: walk · right thumb: look · tap things to use them' : '';
+    if (this.spectator?.active) msg = this.spectator.hint;
+    else if (this.input.isTouch) msg = this.hintT < 14 ? 'Left thumb: walk · right thumb: look · tap things to use them' : '';
     else if (this.input.padActive) msg = this.hintT < 12 ? '🎮 Left stick: walk · right stick: look · A: use · Start: pause' : '';
     else if (!this.input.locked) msg = this.input.noLock ? 'Drag with the mouse to look around · Esc to pause' : 'Click to look around · Esc to pause';
     else if (this.tutorial.active) msg = '';
