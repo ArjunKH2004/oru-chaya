@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>ഒരു ചായ · Oru Chaya</title>
+  <meta name="description" content="A little tea shop in Kerala — a 3D chaayakada social simulation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" style="display:none">
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="caption"></div>
+    <div id="radiocap"></div>
+    <div id="orders"></div>
+    <div id="log"></div>
+    <div id="subs"></div>
+    <div id="choices"></div>
+    <div id="hint"></div>
+    <div id="paper"></div>
+    <div id="touch">
+      <div id="tStick"><div id="tKnob"></div></div>
+      <div id="tPause" aria-label="Pause">❚❚</div>
+      <div id="tFast" aria-label="Let time drift faster">⏩</div>
+      <div id="tLog" aria-label="Conversation log">💬</div>
+      <div id="tSide"></div>
+      <div id="tAct"><span class="ring">✋</span><span id="tActLabel"></span></div>
+    </div>
+    <div id="tRotate">Turn your phone sideways to play<br /><span>ഫോൺ ചരിച്ചു പിടിക്കൂ</span></div>
+  </div>
+
+  <div id="loading" class="screen show">
+    <div class="paper">
+      <h1 class="ml-title">ഒരു ചായ</h1>
+      <p class="tag">A little tea shop in Kerala.</p>
+      <div class="steam"><span></span><span></span><span></span></div>
+      <div class="bar"><div id="loadbar"></div></div>
+      <p id="loadtext" class="small">കെറ്റിൽ ചൂടാവുന്നു…</p>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="paper">
+      <h1 class="ml-title">ഒരു ചായ</h1>
+      <p class="tag">A little tea shop in Kerala.</p>
+      <div id="menuday" class="small"></div>
+      <button id="bPlay" class="big">Play · തുടങ്ങാം</button>
+      <button id="bSettings">Settings</button>
+      <button id="bAbout">About</button>
+      <button id="bRestartDay" class="link" hidden>Start today again from the morning</button>
+      <button id="bReset" class="link">Start over from Day 1</button>
+      <p class="credit">Ideated by <a href="https://kharjun.pages.dev" target="_blank" rel="noopener">K H Arjun</a> · developed by Claude</p>
+      <a class="feedback" href="https://instagram.com/a.rjunnn._/" target="_blank" rel="noopener">Got feedback on the game? Tell me on Instagram</a>
+    </div>
+  </div>
+
+  <div id="pause" class="screen">
+    <div class="paper">
+      <h2>ചായ ബ്രേക്ക്</h2>
+      <p id="pausetime" class="small"></p>
+      <button id="bResume" class="big">Resume</button>
+      <button id="bPSettings">Settings</button>
+      <button id="bControls">Controls</button>
+      <button id="bQuit" class="link">Back to menu</button>
+      <a class="feedback" href="https://instagram.com/a.rjunnn._/" target="_blank" rel="noopener">Got feedback on the game? Tell me on Instagram</a>
+    </div>
+  </div>
+
+  <div id="settings" class="screen">
+    <div class="paper wide">
+      <h2>Settings</h2>
+      <div class="grid">
+        <label>Graphics</label><select id="sQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+        <label>Dialogue</label><select id="sLang"><option value="ml">മലയാളം only</option><option value="ml+en">മലയാളം + English</option><option value="en">English only</option></select>
+        <label>Master volume</label><input id="sMaster" type="range" min="0" max="1" step="0.05" />
+        <label>Radio volume</label><input id="sRadio" type="range" min="0" max="1" step="0.05" />
+        <label>Ambient volume</label><input id="sAmbient" type="range" min="0" max="1" step="0.05" />
+        <label>Voices volume</label><input id="sDialogue" type="range" min="0" max="1" step="0.05" />
+        <label>Mouse sensitivity</label><input id="sSens" type="range" min="0.3" max="2.5" step="0.05" />
+        <label>Field of view</label><input id="sFov" type="range" min="55" max="90" step="1" />
+        <label>Invert Y</label><input id="sInvert" type="checkbox" />
+        <label>Weather</label><select id="sWeather"><option value="dynamic">Dynamic monsoon</option><option value="clear">Always clear</option><option value="monsoon">Endless rain</option></select>
+      </div>
+      <p class="small" id="qualnote">Graphics changes apply when the day (re)starts.</p>
+      <button id="bSetBack" class="big">Done</button>
+    </div>
+  </div>
+
+  <div id="controls" class="screen">
+    <div class="paper wide">
+      <h2>Controls</h2>
+      <table class="keys">
+        <tr><td>W A S D</td><td>Walk</td></tr>
+        <tr><td>Shift</td><td>Hurry</td></tr>
+        <tr><td>Mouse</td><td>Look around</td></tr>
+        <tr><td>E</td><td>Interact / pick up / serve / sit</td></tr>
+        <tr><td>1 – 4</td><td>Reply when someone talks to you</td></tr>
+        <tr><td>F</td><td>Eat or drink what you're holding</td></tr>
+        <tr><td>R</td><td>Put back what you're holding</td></tr>
+        <tr><td>Z / X</td><td>Conversation log: older / newer lines</td></tr>
+        <tr><td>Q</td><td>Radio: tune (when near) · Hold-free shortcut</td></tr>
+        <tr><td>[ ]</td><td>Radio volume</td></tr>
+        <tr><td>T (hold)</td><td>Let time drift faster</td></tr>
+        <tr><td>Space</td><td>Hop · stand up</td></tr>
+        <tr><td>Esc</td><td>Pause</td></tr>
+      </table>
+      <p class="small">Nothing here is a task. Customers will tell you what they want. The cabinet shows what's left. The radio plays whether you listen or not.</p>
+      <button id="bCtlBack" class="big">Back</button>
+    </div>
+  </div>
+
+  <div id="about" class="screen">
+    <div class="paper wide">
+      <h2>About</h2>
+      <p class="credit big">Ideated by <a href="https://kharjun.pages.dev" target="_blank" rel="noopener">K H Arjun</a> · developed by Claude<br /><a href="https://kharjun.pages.dev" target="_blank" rel="noopener">kharjun.pages.dev</a></p>
+      <p><b>ഒരു ചായ (Oru Chaya)</b> — spend an ordinary day running a roadside chaayakada. People come for tea, stay for conversations, argue about absolutely everything, and somehow know everyone else's business.</p>
+      <p class="small">Built with Three.js. Dialogue and most sounds are original and generated in the browser. The radio stations' programmes and the shutter sound were supplied by the project owner. Generic props and surface textures are CC0 assets from Poly Haven; Malayalam type is Manjari (SIL OFL).</p>
+      <p><a class="feedback" href="https://instagram.com/a.rjunnn._/" target="_blank" rel="noopener">Got feedback on the game? Tell me on Instagram</a></p>
+      <button id="bAboutBack" class="big">Back</button>
+    </div>
+  </div>
+
+  <div id="memory" class="screen">
+    <div class="postcard">
+      <div class="pc-left">
+        <img id="pcimg" alt="The shop at closing time" />
+        <div class="stamp"><span>ചായ</span><small>₹12</small></div>
+      </div>
+      <div class="pc-right">
+        <h1 class="ml-title">ഒരു ചായ</h1>
+        <div id="pcday" class="day"></div>
+        <ul id="pclist"></ul>
+        <p id="pcmoment" class="moment"></p>
+        <p class="bye">See you tomorrow.<br /><span class="ml">നാളെ കാണാം.</span></p>
+        <div class="pcbtns"><button id="bNextDay" class="big">Open tomorrow</button><button id="bSaveCard">Save postcard</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "oru-chaya",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Oru Chaya \u2014 a 3D Kerala chaayakada social simulation (Three.js)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "db:init": "wrangler d1 execute oru-chaya-db --remote --file=schema.sql",
+    "dev:wall": "npm run build && wrangler pages dev"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0",
+    "wrangler": "^4.160.1"
+  }
+}

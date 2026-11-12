@@ -1,0 +1,82 @@
+{
+ "grama-dhwani": [
+  {
+   "f": "grama-dhwani/1.mp3",
+   "d": 23.47
+  },
+  {
+   "f": "grama-dhwani/2.mp3",
+   "d": 20.02
+  },
+  {
+   "f": "grama-dhwani/3.mp3",
+   "d": 25.06
+  },
+  {
+   "f": "grama-dhwani/4.mp3",
+   "d": 31.86
+  }
+ ],
+ "janatha-tharangam": [
+  {
+   "f": "janatha-tharangam/1.mp3",
+   "d": 20.41
+  },
+  {
+   "f": "janatha-tharangam/2.mp3",
+   "d": 12.56
+  },
+  {
+   "f": "janatha-tharangam/3.mp3",
+   "d": 24.8
+  },
+  {
+   "f": "janatha-tharangam/4.mp3",
+   "d": 21.38
+  }
+ ],
+ "keralavani": [
+  {
+   "f": "keralavani/1.mp3",
+   "d": 33.62
+  },
+  {
+   "f": "keralavani/2.mp3",
+   "d": 21.78
+  },
+  {
+   "f": "keralavani/3.mp3",
+   "d": 15.77
+  },
+  {
+   "f": "keralavani/4.mp3",
+   "d": 33.84
+  }
+ ],
+ "malanad-radio": [
+  {
+   "f": "malanad-radio/1.mp3",
+   "d": 23.94
+  },
+  {
+   "f": "malanad-radio/2.mp3",
+   "d": 299.99
+  },
+  {
+   "f": "malanad-radio/3.mp3",
+   "d": 28.62
+  },
+  {
+   "f": "malanad-radio/4.mp3",
+   "d": 13.93
+  },
+  {
+   "f": "malanad-radio/5.mp3",
+   "d": 27.54
+  },
+  {
+   "f": "malanad-radio/6.mp3",
+   "d": 275.9
+  }
+ ]
+}

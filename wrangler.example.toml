@@ -1,0 +1,16 @@
+# Only needed to run the community wall on your own computer:
+#   1. copy this file to wrangler.toml (it's git-ignored, so Cloudflare keeps using the dashboard settings)
+#   2. npx wrangler d1 execute oru-chaya-db --local --file=schema.sql
+#   3. npm run dev:wall   → http://localhost:8788
+name = "oru-chaya"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "oru-chaya-db"
+database_id = "paste-your-database-id-here"
+
+[vars]
+ADMIN_TOKEN = "local-only-admin-token"
+IP_SALT = "local-only-salt"
