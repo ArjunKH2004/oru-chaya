@@ -12,6 +12,8 @@ export class InputManager {
   lookDX = 0; // radians, from touch swipes
   lookDY = 0;
   isTouch = false;
+  /** A controller is in use: don't grab the mouse (there's nothing to click with). */
+  padActive = false;
   noLock = false;
   private dragging = false;
 
@@ -47,6 +49,7 @@ export class InputManager {
     });
   }
   lock() {
+    if (this.padActive) return;
     try {
       const p = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
       if (p && typeof (p as Promise<void>).catch === 'function') (p as Promise<void>).catch(() => {});
