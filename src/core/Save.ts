@@ -17,13 +17,15 @@ export interface Settings {
   invertY: boolean;
   weather: 'dynamic' | 'clear' | 'monsoon';
   fov: number;
+  /** Which controls to use: work it out, or always keyboard & mouse / controller / touch. */
+  controls: 'auto' | 'keyboard' | 'controller' | 'touch';
 }
 const KEY = 'oruchaya.save.v1';
 const SKEY = 'oruchaya.settings.v1';
 
 export const defaultSettings: Settings = {
   quality: 'medium', master: 0.8, radio: 0.7, ambient: 0.8, dialogue: 0.9,
-  lang: 'ml+en', sensitivity: 1, invertY: false, weather: 'dynamic', fov: 70,
+  lang: 'ml+en', sensitivity: 1, invertY: false, weather: 'dynamic', fov: 70, controls: 'auto',
 };
 
 function fresh(): SaveData {
