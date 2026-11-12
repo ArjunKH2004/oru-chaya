@@ -63,7 +63,9 @@ export class CommunityPanel {
     const offline = CommunityApi.online === false;
     const tabs = `<div class="cw-tabs" role="tablist">
       <button role="tab" class="${this.mode === 'notes' ? 'on' : ''}" data-tab="notes">ചുമരെഴുത്ത് · Messages</button>
-      <button role="tab" class="${this.mode === 'stickers' ? 'on' : ''}" data-tab="stickers">സ്റ്റിക്കർ · Stickers</button></div>`;
+      <button role="tab" class="${this.mode === 'stickers' ? 'on' : ''}" data-tab="stickers">സ്റ്റിക്കർ · Stickers</button>
+      ${offline ? '' : `<button class="cw-admin ${CommunityApi.isAdmin ? 'on' : ''}" id="cwAdmin">${CommunityApi.isAdmin ? '🛠 Admin on · exit' : '🛠 Admin access'}</button>`}</div>
+      ${CommunityApi.isAdmin && !offline ? `<div class="cw-adminbar">🛠 Admin: drag any ${this.mode === 'notes' ? 'note' : 'sticker'} to move it. Tap one to select it, then <button id="cwRemove" disabled>Remove selected</button></div>` : ''}`;
     let body = '';
     if (this.mode === 'notes') {
       body = offline
@@ -97,10 +99,55 @@ export class CommunityPanel {
     }
     this.el.innerHTML = `<div class="cw-card"><button class="cw-x" aria-label="Close">✕</button>${tabs}${body}<p class="cw-muted cw-esc">Esc to close</p></div>`;
     this.el.querySelector('.cw-x')!.addEventListener('click', () => this.close());
+    this.el.querySelector('#cwAdmin')?.addEventListener('click', () => {
+      if (CommunityApi.isAdmin) { CommunityApi.dropAdmin(); this.render(); return; }
+      this.askAdmin();
+    });
+    this.selected = null;
     this.el.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { this.mode = b.dataset.tab as 'notes' | 'stickers'; this.sticker = null; this.render(); }));
     this.redraw = null;
     if (this.mode === 'notes' && !offline) this.wireNotes(keepForm ? name : undefined, keepForm ? msg : undefined);
     if (this.mode === 'stickers' && !offline) this.wireStickers();
+  }
+
+  /** The admin code prompt. */
+  private askAdmin() {
+    this.el.querySelector('.cw-confirm')?.remove();
+    const box = document.createElement('div'); box.className = 'cw-confirm'; box.setAttribute('role', 'dialog');
+    box.innerHTML = `<form class="cw-confirm-card"><div class="cw-confirm-icon" aria-hidden="true">🛠</div><h3>Admin access</h3>
+      <p>Enter the admin code to move or remove any note or sticker.</p>
+      <input type="password" id="cwCode" class="cw-sname" style="width:100%;box-sizing:border-box" placeholder="Admin code" autocomplete="current-password">
+      <p class="cw-status" id="cwCodeMsg" style="min-height:1.2em;margin:6px 0"></p>
+      <div class="cw-row" style="justify-content:center"><button type="button" id="cwCodeCancel">Cancel</button><button class="cw-primary">Unlock</button></div></form>`;
+    this.el.appendChild(box);
+    const input = box.querySelector('#cwCode') as HTMLInputElement; input.focus();
+    box.querySelector('#cwCodeCancel')!.addEventListener('click', () => box.remove());
+    box.querySelector('form')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = box.querySelector('#cwCodeMsg')!; msg.textContent = 'Checking…';
+      if (await CommunityApi.unlockAdmin(input.value.trim())) { box.remove(); this.render(); }
+      else { msg.textContent = 'That code is not right.'; input.select(); }
+    });
+  }
+
+  /** Admin: the note or sticker picked for removal. */
+  private selected: { kind: 'message' | 'sticker'; id: string | number } | null = null;
+  private select(kind: 'message' | 'sticker', id: string | number) {
+    if (!CommunityApi.isAdmin) return;
+    this.selected = { kind, id };
+    const b = this.el.querySelector('#cwRemove') as HTMLButtonElement | null; if (!b) return;
+    b.disabled = false;
+    b.onclick = async () => {
+      const sel = this.selected; if (!sel) return;
+      b.disabled = true;
+      const r = await CommunityApi.remove(sel.kind, sel.id);
+      const st = this.el.querySelector('#cwStatus');
+      if (!r.ok) { if (st) st.textContent = r.error; b.disabled = false; return; }
+      if (sel.kind === 'message') { this.boards.messages = this.boards.messages.filter((m) => m.id !== sel.id); this.boards.drawNotes(); }
+      else { this.boards.stickers = this.boards.stickers.filter((x) => x.id !== sel.id); void this.boards.drawStickers(); }
+      this.selected = null; this.redraw?.();
+      if (st) st.textContent = 'Removed. (You can bring it back from admin.html.)';
+    };
   }
 
   /** A small "it's posted" card over the panel; OK or a few seconds closes it. */
@@ -149,22 +196,40 @@ export class CommunityPanel {
     const aspect = cv.height / cv.width, half = NOTE_SIZE / 2;
     const onNote = (p: { x: number; y: number }, n: { x: number; y: number }) => Math.abs(p.x - n.x) < half && Math.abs((p.y - n.y) * aspect) < half;
     let grab: { dx: number; dy: number } | null = null;
+    // admin: drag anyone's note (a tap still reads it)
+    let moving: { note: WallMessage; dx: number; dy: number; x0: number; y0: number; moved: boolean } | null = null;
     cv.addEventListener('pointerdown', (e) => {
       const p = at(e);
       if (onNote(p, draft)) { grab = { dx: p.x - draft.x, dy: p.y - draft.y }; cv.setPointerCapture(e.pointerId); return; }
       const hit = [...this.boards.messages].reverse().find((n) => onNote(p, n));
+      if (hit && CommunityApi.isAdmin) { moving = { note: hit, dx: p.x - hit.x, dy: p.y - hit.y, x0: hit.x, y0: hit.y, moved: false }; cv.setPointerCapture(e.pointerId); }
+      if (hit) this.select('message', hit.id);
       if (hit) { reading = hit.id; $read.textContent = `“${hit.body}” — ${hit.name}`; $read.classList.add('show'); draw(); return; }
       // tapping empty cork moves the draft there
       draft.x = Math.min(0.94, Math.max(0.06, p.x)); draft.y = Math.min(0.92, Math.max(0.16, p.y));
       grab = { dx: 0, dy: 0 }; cv.setPointerCapture(e.pointerId); reading = -1; $read.classList.remove('show'); draw();
     });
     cv.addEventListener('pointermove', (e) => {
+      if (moving && cv.hasPointerCapture(e.pointerId)) {
+        const p = at(e); const n = moving.note;
+        n.x = Math.min(0.94, Math.max(0.06, p.x - moving.dx)); n.y = Math.min(0.92, Math.max(0.16, p.y - moving.dy));
+        if (Math.hypot(n.x - moving.x0, n.y - moving.y0) > 0.005) moving.moved = true;
+        draw(); return;
+      }
       if (!grab || !cv.hasPointerCapture(e.pointerId)) return;
       const p = at(e);
       draft.x = Math.min(0.94, Math.max(0.06, p.x - grab.dx)); draft.y = Math.min(0.92, Math.max(0.16, p.y - grab.dy)); draw();
     });
-    const release = () => { grab = null; };
-    cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+    const release = async () => {
+      grab = null;
+      const m = moving; moving = null;
+      if (!m || !m.moved) return;
+      $s.textContent = 'Moving…';
+      const r = await CommunityApi.moveNote(m.note.id, m.note.x, m.note.y, m.note.rot);
+      if (!r.ok) { m.note.x = m.x0; m.note.y = m.y0; draw(); $s.textContent = r.error.includes('admin') ? `${r.error} The admin code may have changed: tap Admin on · exit, then Admin access again.` : r.error; return; }
+      $s.textContent = 'Moved!'; this.boards.drawNotes();
+    };
+    cv.addEventListener('pointerup', () => { void release(); }); cv.addEventListener('pointercancel', () => { void release(); });
     (this.el.querySelector('#cwNoteForm') as HTMLFormElement).addEventListener('submit', async (e) => {
       e.preventDefault();
       if ($m.value.trim().length < 2) { $s.textContent = 'Write a little something first.'; return; }
@@ -231,6 +296,7 @@ export class CommunityPanel {
         const hit = [...this.boards.stickers].reverse().find((st) => CommunityApi.canMove(st.id) && Math.hypot(p.x - st.x, (p.y - st.y) * aspect) < Math.max(0.03, ((st.size / BOARD_M.h) * aspect) * 0.7));
         if (!hit) { showTag(e); if (this.boards.stickerAt(p.x, p.y)) return; $s.textContent = CommunityApi.anyoneCanMove ? 'Grab a sticker to move it, or choose a new one.' : 'You can move your own stickers (dotted rings), or choose a new one.'; return; }
         drag = { id: hit.id, dx: p.x - hit.x, dy: p.y - hit.y, x: hit.x, y: hit.y };
+        this.select('sticker', hit.id);
       }
       cv.setPointerCapture(e.pointerId); place(e);
     });
