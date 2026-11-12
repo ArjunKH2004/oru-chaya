@@ -81,6 +81,8 @@ export class Game {
   private clock = new THREE.Clock();
   private elapsed = 0;
   private saveT = 0;
+  private zoomK = 1;
+  private zoomLevel = 4;
   private hintT = 0;
   onEnd?: (img: string) => void;
   onPause?: () => void;
@@ -245,6 +247,17 @@ export class Game {
     this.weather.update(dt, this.time.minutes, this.camera.position, () => this.time.format());
     this.lighting.update(hour, this.weather.cloud, this.weather.rain, this.camera.position, dt);
     this.sm.updateEnvironment(dt, this.lighting.skyMat);
+    // zoom (OptiFine-style): hold the middle mouse button or C; the scroll wheel sets how far while held
+    const zoomHeld = (inp.middleDown || inp.down('KeyC')) && !this.routine.readingPaper;
+    if (zoomHeld && inp.wheel) this.zoomLevel = Math.min(10, Math.max(2, this.zoomLevel * (inp.wheel < 0 ? 1.25 : 0.8)));
+    if (!zoomHeld && this.zoomK === 1) this.zoomLevel = 4;
+    const zoomTarget = zoomHeld ? this.zoomLevel : 1;
+    this.zoomK += (zoomTarget - this.zoomK) * Math.min(1, dt * 18);
+    if (Math.abs(this.zoomK - zoomTarget) < 0.005) this.zoomK = zoomTarget;
+    const fov = Save.settings.fov / this.zoomK;
+    if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
+    this.player.lookScale = 1 / this.zoomK;
+    this.hands.group.visible = this.zoomK < 1.3; // the held glass would fill the screen when zoomed
     // player
     if (!this.routine.readingPaper) this.player.update(dt, this.weather.wetness);
     const moving = Math.min(1, Math.hypot(this.player.vel.x, this.player.vel.z) / 3);
