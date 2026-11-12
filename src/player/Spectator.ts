@@ -8,7 +8,8 @@ import { AutoKeeper } from './AutoKeeper';
 /**
  * Spectator game mode (like Minecraft's): an invisible camera that flies and passes through
  * everything. WASD fly · Space up · Shift down · Ctrl faster · scroll wheel = flying speed.
- * Left-click a person to see through their eyes; Shift leaves their view. F3 + N switches mode.
+ * Left-click a person to see through their eyes; Shift leaves their view. Chosen on the main menu
+ * (or switched from the pause menu).
  * Nothing can be picked up or used, and nobody notices you; the day carries on around you.
  */
 export class Spectator {
@@ -34,7 +35,7 @@ export class Spectator {
       this.pos.copy(g.camera.position); this.vel.set(0, 0, 0);
       this.active = true;
       this.keeper.start(); // the computer takes over the shop
-      if (!quiet) g.ui.note('Spectator mode · F3 + N to go back', 'സ്പെക്റ്റേറ്റർ മോഡ്', 2.5);
+      if (!quiet) g.ui.note('Spectator mode · Esc → Back to running the shop', 'സ്പെക്റ്റേറ്റർ മോഡ്', 2.5);
     } else {
       if (this.following) this.following.model.head.visible = true;
       this.following = null;
@@ -49,7 +50,7 @@ export class Spectator {
     g.ui.setPrompt(null);
     document.body.classList.toggle('spectating', on);
     Save.settings.gameMode = on ? 'spectator' : 'shopkeeper'; Save.writeSettings();
-    const sel = document.getElementById('sGameMode') as HTMLSelectElement | null; if (sel) sel.value = Save.settings.gameMode;
+    document.querySelectorAll<HTMLElement>('.mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === Save.settings.gameMode));
   }
 
   update(dt: number) {
@@ -121,6 +122,6 @@ export class Spectator {
   get hint() {
     return this.following
       ? `Watching ${this.following.name} · Shift to leave`
-      : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · F3 + N: back'; 
+      : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · Esc: menu';
   }
 }
