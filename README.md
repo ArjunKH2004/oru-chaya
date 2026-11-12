@@ -33,8 +33,16 @@ npm run build      # typecheck + production build into dist/
 | Z / X | Conversation log: scroll to older / newer lines |
 | Q | Radio: tune to the next station (when nearby) · `[` `]` volume |
 | T (hold) | Let the day drift faster |
+| Middle mouse / C (hold) | Zoom in (scroll while holding to zoom more or less) |
 | K | Skip the Day 1 tutorial |
 | Space | Hop / stand up · Esc pause & settings |
+
+**Controller** (any Xbox-style pad: plug it in and press a button): left stick walks
+(click L3 to hurry), right stick looks, **A** interact, **B** put back / back out of menus,
+**X** eat or drink, **Y** tune the radio, **D-pad** replies 1–4 (and moves through menus),
+**L1/R1** conversation log, hold **L2** to zoom and **R2** to speed up time, **Start** pause,
+**Select** conversation log. Hints switch to controller buttons automatically.
+Settings → **Controls** picks Automatic, Keyboard & mouse, Controller or Touch.
 
 On phones and tablets: left thumb walks (floating joystick), right thumb looks, tap
 anything to use it. One big action button, plus side buttons for Eat/Drink, Put back,
@@ -128,6 +136,9 @@ draws its own.
 
 - **Signboard:** `public/assets/sign/signboard.png`, 4:1 (e.g. 2048 × 512)
 - **Founder's photo** on the back wall: `public/assets/photo/photo.png`, 4:5 (e.g. 800 × 1000)
+- **Posters:** `public/assets/posters/`: `soda.png` inside the shop (square, e.g. 1024 × 1024),
+  `busstop-ad.png` in the bus stop shelter (13:6, e.g. 2000 × 923) and `busstop-sign.png`
+  above it (4:1, e.g. 1024 × 256)
 - **Postcard:** the saved postcard (PNG, 1600 × 1000) is drawn on
   `public/assets/postcard/postcard.jpg`, rendered from `design/postcard.svg` with the
   per-day parts taken out (`design/postcard-base.svg`). The game adds the day's photo
