@@ -251,3 +251,6 @@ table.keys[hidden] { display: none; }
 .cw-adminbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 10px; padding: 6px 10px 4px; border-radius: 8px; background: #2b2118; color: #ffd99a; font-size: 13.5px; }
 .cw-adminbar button { width: auto; margin: 0; padding: 4px 10px 2px; font-size: 13px; border-radius: 999px; }
 .cw-adminbar button:disabled { opacity: .5; }
+
+/* spectator: the shopkeeper answers for you, so no reply buttons */
+body.spectating #choices { display: none !important; }
