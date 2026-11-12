@@ -35,7 +35,6 @@ npm run build      # typecheck + production build into dist/
 | T (hold) | Let the day drift faster |
 | Middle mouse / C (hold) | Zoom in (scroll while holding to zoom more or less) |
 | K | Skip the Day 1 tutorial |
-| F3 + N | Switch game mode: Shopkeeper ⇄ Spectator |
 | Space | Hop / stand up · Esc pause & settings |
 
 **Controller** (any Xbox-style pad: plug it in and press a button): left stick walks
@@ -98,8 +97,8 @@ free spot at the counter) gets their own place to stand.
 
 ## Spectator mode
 
-Like Minecraft's game modes: Settings → **Game mode** (or **F3 + N**) switches between
-**Shopkeeper** (you run the shop) and **Spectator**. In Spectator the computer runs the
+Like Minecraft's game modes, you pick one on the main menu before you play:
+**🧑‍🍳 Shopkeeper** (you run the shop) or **👁 Spectator**. The pause menu can switch mid-day. In Spectator the computer runs the
 chaayakada: a shopkeeper opens the shutter, takes orders, pours tea, fetches snacks, takes the
 money, restocks, washes glasses and closes up at night, while you float around invisibly and
 pass through walls. **WASD** fly · **Space / Shift** up / down · **Ctrl** faster · **scroll** sets
