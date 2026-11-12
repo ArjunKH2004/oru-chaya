@@ -1,4 +1,4 @@
-import { Ctx, json, fail, sha256hex, MOVE_STICKERS, blobBytes } from '../../../server/lib';
+import { Ctx, json, fail, sha256hex, MOVE_STICKERS, blobBytes, isAdmin } from '../../../server/lib';
 
 /** GET /api/stickers/:id → the sticker image (stored in D1, cached for a long time: stickers never change). */
 export async function onRequestGet({ env, params }: Ctx) {
@@ -19,7 +19,7 @@ export async function onRequestPatch({ request, env, params }: Ctx) {
   try { b = await request.json(); } catch { return fail('Bad request.'); }
   const row = await env.DB.prepare('SELECT edit_hash, hidden FROM stickers WHERE id = ?').bind(id).first<{ edit_hash: string | null; hidden: number }>();
   if (!row || row.hidden) return fail('Not found.', 404);
-  if (MOVE_STICKERS !== 'anyone') {
+  if (MOVE_STICKERS !== 'anyone' && !isAdmin(request, env)) {
     const key = typeof b.key === 'string' ? b.key : '';
     if (!key || !row.edit_hash || (await sha256hex(key)) !== row.edit_hash) return fail('You can only move your own stickers.', 403);
   }
