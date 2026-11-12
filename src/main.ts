@@ -57,6 +57,7 @@ async function boot() {
     const first = !game.running;
     if (first && saved) Resume.apply(game, saved);
     if (first) game.start();
+    if (first && Save.settings.gameMode === 'spectator') game.spectator.set(true, true);
     if (first && saved) { Resume.afterStart(game, saved); game.ui.note('Picked up where you left off.', 'നിർത്തിയിടത്തുനിന്ന് തുടരുന്നു.', 3); saved = null; }
     resume();
   };
@@ -71,7 +72,7 @@ async function boot() {
   const saveNow = () => { if (game.running && !game.ended) Resume.write(game); };
   window.addEventListener('pagehide', saveNow);
   window.addEventListener('beforeunload', saveNow);
-  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); applyControls(game); };
+  menus.onSettingsChanged = () => { game.camera.fov = Save.settings.fov; game.camera.updateProjectionMatrix(); applyControls(game); if (game.running) game.spectator.set(Save.settings.gameMode === 'spectator'); };
   game.onPause = () => {
     if (game.ended) return;
     game.paused = true; game.input.unlock(); suspendAudio();
