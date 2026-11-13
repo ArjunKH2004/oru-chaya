@@ -92,7 +92,7 @@ export class AutoKeeper {
     if (o) { this.serve(o); return; }
     // housekeeping
     if (g.food.needsRestock && !g.food.isRestocking) { this.go(V(SPOTS.crate.x, 0, BENCH), () => g.food.startRestock()); this.wait(() => !g.food.isRestocking, 20); return; }
-    if (g.tea.dirtyOnTables.length && r.open && !this.appu) { this.collectDirty(); return; }
+    if (g.tea.dirtyOnTables.length && r.open && !(this.appu && this.game.helper.does('wash'))) { this.collectDirty(); return; }
     if (g.tea.clean < 3 && g.hands.dirtyGlasses().length) { this.wash(); return; }
     // nothing to do: stand behind the counter, facing the customers
     const home = V(0.6, 0, BEHIND);
@@ -101,8 +101,8 @@ export class AutoKeeper {
   }
 
   /** With Appu at work, teas and water are his job: the shopkeeper does the snacks (as you would). */
-  private get appu() { return this.game.helper.here; }
-  private mine(o: Order) { return this.game.orders.remaining(o).filter((it) => !this.appu || isSnack(it.id)); }
+  private get appu() { return this.game.helper.working; }
+  private mine(o: Order) { const h = this.game.helper; return this.game.orders.remaining(o).filter((it) => !this.appu || !h.does(isSnack(it.id) ? 'snacks' : 'drinks')); }
 
   private nextOrder(): Order | null {
     const g = this.game;
