@@ -5,6 +5,7 @@ import { box, cyl, plane, tiledBox } from './Build';
 import { Collision } from '../core/Collision';
 import { Assets } from './Assets';
 import { SEATS, SHOP, SPOTS, V } from './Layout';
+import { bananaGeometry } from './bananaMesh';
 import { handwrittenBoard, ML_FONT, makeCanvas, canvasToTexture, textBoard, weather as weatherCanvas } from './Textures';
 import { SNACK_ORDER, SnackId, SNACKS } from '../data/foods';
 import { tumbler } from '../gameplay/Items';
@@ -579,12 +580,48 @@ export class Chaayakada {
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.12), new THREE.MeshStandardMaterial({ map: textBoard({ w: 128, h: 64, bg: 'rgba(0,0,0,0)', lines: [{ text: 'R ♥ S  ’98', size: 26, color: 'rgba(40,20,10,0.65)', y: 32, font: 'Georgia, serif' }], weather: 0 }), transparent: true }));
     sc.rotation.x = -Math.PI / 2; sc.position.set(-1.45, SHOP.floorY + 0.775, 1.35); this.dyn.add(sc); this.story.push({ id: 'initials', obj: sc });
     // hanging banana bunch & snack sachet strips (front beam)
+    // a hanging bunch of bananas (a "kola"): Kenney's CC0 banana, cloned into ~11 crowded hands spiralling down the stalk
     const bunch = new THREE.Group(); bunch.position.set(-2.0, 2.85, 3.35);
-    cyl(0.03, 0.03, 0.9, m.leafDark, 0, -0.45, 0, bunch, 6);
-    const bm = new THREE.MeshStandardMaterial({ color: 0xc8c040, roughness: 0.6 });
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
-      const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.1, 2, 5), bm);
-      const a = (j / 6) * Math.PI * 2; b.position.set(Math.cos(a) * 0.09, -0.2 - i * 0.075, Math.sin(a) * 0.09); b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); bunch.add(b);
+    cyl(0.012, 0.012, 0.22, m.black, 0, -0.11, 0, bunch, 5);                          // the rope
+    cyl(0.022, 0.03, 0.72, new THREE.MeshStandardMaterial({ color: 0x3b4420, roughness: 0.9 }), 0, -0.52, 0, bunch, 7); // the stalk (hidden under the fingers)
+    {
+      const fingers: THREE.Matrix4[] = []; const tints: THREE.Color[] = [];
+      const rnd = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })(); // same bunch every time
+      const HANDS = 11, BLEN = 0.315; // half the model's length
+      const mat4 = new THREE.Matrix4(), xA = new THREE.Vector3(), yA = new THREE.Vector3(), zA = new THREE.Vector3(), w = new THREE.Vector3();
+      const ripe = new THREE.Color(0xf2cf3a), lime = new THREE.Color(0xc9c43c), green = new THREE.Color(0x9fb33a);
+      for (let h = 0; h < HANDS; h++) {
+        const t = h / (HANDS - 1);                       // 0 top → 1 bottom
+        const y = -0.2 - h * 0.064;
+        const centre = h * 2.4;                          // each hand turns round the stalk (≈137°)
+        const span = 2.9 + rnd() * 0.5;                  // a hand wraps a bit under half way round… two rows make it crowded
+        const size = 0.29 - t * 0.07;                    // smaller fingers lower down
+        const tilt = 0.85 - t * 0.3;                     // top hands splay out more
+        for (const row of [0, 1]) {
+          const n = 10 - Math.round(t * 2) - row;
+          for (let k = 0; k < n; k++) {
+            const a = centre + (k / Math.max(1, n - 1) - 0.5) * span + (row ? span / (2 * n) : 0) + (rnd() - 0.5) * 0.15;
+            const T = tilt + (row ? -0.18 : 0.05) + (rnd() - 0.5) * 0.14;
+            // finger hangs out and down; its curve bends back towards the stalk
+            zA.set(Math.cos(a) * Math.sin(T), -Math.cos(T), Math.sin(a) * Math.sin(T)).normalize();
+            w.set(-Math.cos(a), 0, -Math.sin(a)); yA.copy(w).addScaledVector(zA, -w.dot(zA)).normalize();
+            xA.crossVectors(yA, zA);
+            const s = size * (0.92 + rnd() * 0.16);
+            mat4.makeBasis(xA, yA, zA).scale(new THREE.Vector3(s, s, s));
+            // the stem end of the banana sits on the stalk
+            const r0 = 0.035 + row * 0.022;
+            const attach = new THREE.Vector3(Math.cos(a) * r0, y + (rnd() - 0.5) * 0.02 - row * 0.012, Math.sin(a) * r0);
+            const stem = new THREE.Vector3(0, 0.18, -BLEN).applyMatrix4(mat4);
+            mat4.setPosition(attach.sub(stem));
+            fingers.push(mat4.clone());
+            const r = rnd(); tints.push((r < 0.65 ? ripe : r < 0.9 ? lime : green).clone().multiplyScalar(0.9 + rnd() * 0.15));
+          }
+        }
+      }
+      const im = new THREE.InstancedMesh(bananaGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), fingers.length);
+      fingers.forEach((f, i) => { im.setMatrixAt(i, f); im.setColorAt(i, tints[i]); });
+      im.castShadow = true; im.receiveShadow = true; im.userData.keep = true;
+      bunch.add(im);
     }
     this.dyn.add(bunch);
     // 4 strips of 8 sachets (10 × 12 cm each), one product per strip.
