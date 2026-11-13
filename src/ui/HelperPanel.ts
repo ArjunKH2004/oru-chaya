@@ -1,5 +1,5 @@
 import type { Game } from '../core/Game';
-import { HELPER_TASKS, WAGE_MIN, WAGE_MAX } from '../gameplay/Helper';
+import { HELPER_TASKS, WAGE_MIN, WAGE_MAX, HIRE_COST } from '../gameplay/Helper';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -10,7 +10,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
  */
 export class HelperPanel {
   private el: HTMLDivElement;
-  private mode: 'tasks' | 'wage' | null = null;
+  private mode: 'tasks' | 'wage' | 'offer' | null = null;
 
   constructor(private game: Game) {
     this.el = document.createElement('div'); this.el.id = 'helperpanel'; this.el.className = 'cw-screen';
@@ -26,7 +26,7 @@ export class HelperPanel {
 
   get isOpen() { return this.mode !== null; }
 
-  private show(mode: 'tasks' | 'wage') {
+  private show(mode: 'tasks' | 'wage' | 'offer') {
     const g = this.game;
     this.mode = mode;
     g.paused = true; g.input.enabled = false; g.input.unlock(); g.input.keys.clear();
@@ -39,6 +39,33 @@ export class HelperPanel {
     this.mode = null; this.el.classList.remove('show');
     g.paused = false; g.input.enabled = true; g.input.keys.clear(); g.input.endFrame();
     if (!g.input.isTouch) g.input.lock();
+  }
+
+  // ── Day 2 morning: the offer ──
+  /** On the morning of Day 2, before the shutter goes up: the muthalali sends money and suggests a helper. Asked once. */
+  maybeOffer() {
+    const g = this.game, s = g.save;
+    if (s.day < 2 || g.helper.hired || s.flag('appuOffered') || g.routine.open || g.ended) return;
+    const have = s.data.savings ?? 0;
+    const gift = Math.max(0, HIRE_COST - have);
+    if (gift) { s.data.savings = have + gift; }
+    s.setFlag('appuOffered', s.day); s.write();
+    const D = HELPER_TASKS.filter((t) => g.helper.does(t.id)).map((t) => t.en.charAt(0).toLowerCase() + t.en.slice(1));
+    this.el.innerHTML = `<div class="cw-card hp-card">
+      <h2>ഒരു സഹായി വേണോ? · Hire a helper?</h2>
+      <p class="hp-letter">${gift ? `The muthalali has sent <b>₹${gift}</b> from Thiruvananthapuram with a note: <i>"Get yourself a helper. Appu from down the road is looking for work."</i>` : `A note from the muthalali: <i>"You've saved up enough. Appu from down the road is looking for work. Get yourself a helper."</i>`}</p>
+      <div class="hp-offer">
+        <div><b>What Appu does</b><ul class="hp-work"><li>Works beside you all day: ${D.join(', ')}.</li><li>You choose his jobs from a checklist (press <b>E</b> on him, or use the cash tin).</li><li>Comes in every morning before the first customer.</li></ul></div>
+        <div><b>What it costs</b><ul class="hp-work"><li><b>₹${HIRE_COST} once</b>, now, from savings (you have ₹${s.data.savings}).</li><li><b>A daily wage you choose</b> (₹${WAGE_MIN}–${WAGE_MAX}), paid when you close up, from savings plus the day's takings. He suggests a fair amount from the work he did.</li><li>Pay him well and he works faster. Pay far too little and he quits.</li><li>You can let him go any time at the cash tin.</li></ul></div>
+      </div>
+      <div class="cw-row"><button class="hp-later">Not now (hire later at the cash tin)</button><button class="cw-primary hp-yes">Hire Appu · ₹${HIRE_COST}</button></div>
+    </div>`;
+    this.el.querySelector('.hp-yes')!.addEventListener('click', () => { this.close(); g.helper.hire(); });
+    this.el.querySelector('.hp-later')!.addEventListener('click', () => {
+      this.close();
+      g.ui.note(`No helper for now. The ₹${gift || HIRE_COST} stays in savings: hire Appu any time at the cash tin (the box on the counter).`, 'ഇപ്പോ വേണ്ട. പിന്നീട് പെട്ടിയിൽ നിന്ന് നിർത്താം.', 6);
+    });
+    this.show('offer');
   }
 
   // ── the checklist ──
