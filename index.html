@@ -64,13 +64,20 @@
     </div>
   </div>
   <script>
-    // the loading photos: a slow zoom on each, cross-fading every few seconds (stops once the menu is up)
+    // the loading photos, in a random order each time: a slow zoom on each, cross-fading every few seconds
+    // (a fresh shuffle after each round, never the same photo twice in a row; stops once the menu is up)
     (function () {
-      var s = document.querySelectorAll('#loading .ld-slide'), i = 0;
+      var s = Array.prototype.slice.call(document.querySelectorAll('#loading .ld-slide'));
+      var shuffle = function (a) { for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var x = a[k]; a[k] = a[j]; a[j] = x; } return a; };
+      var order = shuffle(s.slice()), i = 0;
+      s.forEach(function (el) { el.classList.remove('on'); });
+      order[0].classList.add('on');
       var t = setInterval(function () {
         var l = document.getElementById('loading');
         if (!l || !l.classList.contains('show')) { clearInterval(t); return; }
-        s[i].classList.remove('on'); i = (i + 1) % s.length; s[i].classList.add('on');
+        var cur = order[i]; cur.classList.remove('on');
+        if (++i >= order.length) { order = shuffle(s.slice()); if (order[0] === cur) order.push(order.shift()); i = 0; }
+        order[i].classList.add('on');
       }, 3600);
     })();
   </script>
