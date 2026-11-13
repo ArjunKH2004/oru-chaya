@@ -158,7 +158,7 @@ Drop images into `public/assets/` and the game picks them up; without them it
 draws its own.
 
 - **Signboard:** `public/assets/sign/signboard.png`, 4:1 (e.g. 2048 × 512)
-- **Founder's photo** on the back wall: `public/assets/photo/photo.png`, 4:5 (e.g. 800 × 1000)
+- **Owner's photo** (the muthalali; you play his shopkeeper) on the back wall: `public/assets/photo/photo.png`, 4:5 (e.g. 800 × 1000)
 - **Posters:** `public/assets/posters/`: `soda.png` inside the shop (square, e.g. 1024 × 1024),
   `busstop-ad.png` in the bus stop shelter (13:6, e.g. 2000 × 923) and `busstop-sign.png`
   above it (4:1, e.g. 1024 × 256)
