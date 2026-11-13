@@ -5,7 +5,7 @@
  * {home}/{homeTo} – remembered hometown.
  */
 export type Role = 'A' | 'B' | 'C';
-export type Act = 'laugh' | 'gesture' | 'nod' | 'lookP' | 'lookOther' | 'paperDown' | 'stand';
+export type Act = 'laugh' | 'gesture' | 'nod' | 'lookP' | 'lookOther' | 'paperDown' | 'stand' | 'poster';
 export interface ConvoCtx {
   day: number; hour: number; raining: boolean; cloud: number;
   flag: (k: string) => any; today: (k: string) => any;
@@ -297,6 +297,48 @@ export const CONVERSATIONS: ConvoDef[] = [
     { ask: 'A', ml: 'ചേട്ടാ, വൈകുന്നേരത്തെ തിരക്ക് തുടങ്ങാറായി. ഗ്ലാസ് കഴുകി വെക്കട്ടെ?', en: 'Chetta, the evening rush is coming. Shall I wash up the glasses now?', choices: [
       { ml: 'വെക്ക്. നല്ല ബുദ്ധി.', en: 'Go ahead. Good thinking.', reply: [L('A', 'ശരി!', 'Okay!', 0, 'nod')] },
       { ml: 'ഇപ്പോ കുറച്ച് വിശ്രമിക്ക്.', en: 'Rest a bit for now.', reply: [L('A', 'ചേട്ടൻ നല്ല മുതലാളിയാ.', "You're a good boss, chetta.", 0, 'laugh')] },
+    ] },
+  ] },
+
+  // ───────────── the Anjooran poster (inside, by the entrance) and the bus-stop ad ─────────────
+  { id: 'c_anjooran', type: 'casual', topic: 'films', roles: { A: OLDIES, B: '*' }, steps: [
+    L('A', 'ആ പോസ്റ്റർ കണ്ടോ? അഞ്ഞൂറാൻ!', 'See that poster? Anjooran!', 0, 'poster'),
+    L('B', 'ഗോഡ്ഫാദർ എത്ര തവണ കണ്ടെന്ന് എനിക്ക് തന്നെ അറിയില്ല.', "I've lost count of how many times I've watched Godfather."),
+    L('A', 'കേറി വാടാ മക്കളേ!', '"Keri vaada makkale!"', 0, 'gesture'),
+    L('B', 'ഹഹ! ആ ശബ്ദം ഇനി ആർക്കുമില്ല.', 'Haha! Nobody has a voice like that any more.', 0, 'laugh'),
+  ] },
+  { id: 't_anjooran_face', type: 'tease', topic: 'films', roles: { A: ['shaji', 'kunjappan'], B: ['rahul', 'anu'] }, steps: [
+    L('A', 'പോസ്റ്ററിലെ അഞ്ഞൂറാനെ നോക്ക്. നിന്റെ അച്ഛൻ ദേഷ്യപ്പെടുമ്പോൾ ഇതേ മുഖമാ.', 'Look at Anjooran on the poster. Your dad makes that exact face when he\'s angry.', 0, 'poster'),
+    L('B', 'ഞാൻ അച്ഛനോട് പറഞ്ഞുകൊടുക്കും.', "I'm telling Dad you said that."),
+    L('A', 'അയ്യോ, വേണ്ട! അഞ്ഞൂറാനെക്കാൾ പേടിയാ.', "Ayyo, don't! He's scarier than Anjooran.", 0, 'laugh'),
+  ] },
+  { id: 'c_appu_anjooran', type: 'casual', topic: 'films', roles: { A: ['mathai', 'sreedharan', 'vasu'], B: ['appu'] }, steps: [
+    L('A', 'അപ്പൂ, നീ ഗോഡ്ഫാദർ കണ്ടിട്ടുണ്ടോ?', 'Appu, have you seen Godfather?'),
+    L('B', 'റീൽസിൽ കണ്ടിട്ടുണ്ട്. കേറി വാടാ മക്കളേ!', "On reels. Keri vaada makkale!", 0, 'poster'),
+    L('A', 'റീൽസിലോ! ഇന്നത്തെ പിള്ളേര്...', 'On reels! Kids these days...', 0, 'laugh'),
+  ] },
+  { id: 'c_busad', type: 'casual', topic: 'busad', roles: { A: '*', B: ['vasu', 'kunjappan', 'mathai', 'sreedharan', 'shaji', 'babu', 'leela', 'rajan'] }, when: (c) => c.hour > 8, steps: [
+    L('A', 'ബസ് സ്റ്റോപ്പിലെ ആ നീല പരസ്യം കണ്ടോ? QR ഒക്കെയുള്ളത്.', 'Seen that blue ad at the bus stop? The one with the QR code.'),
+    L('B', 'ഡിസൈൻ ചെയ്യുന്ന ആ കണ്ണടക്കാരന്റെയല്ലേ? ഞാൻ സ്കാൻ ചെയ്തു.', "The designer with the specs? I scanned it."),
+    L('A', 'ലോഗോ, പോസ്റ്റർ, ബോർഡ്, എല്ലാം ചെയ്യുമെന്നാ കേട്ടത്.', 'Heard he does logos, posters, boards, everything.'),
+    L('B', 'എന്റെ മോളുടെ കല്യാണക്കുറി അവനെക്കൊണ്ട് ചെയ്യിക്കണം.', "I should get him to do my daughter's wedding card.", 0, 'nod'),
+  ] },
+  { id: 'c_busad_rajan', type: 'casual', topic: 'busad', roles: { A: ['rajan'], B: '*' }, steps: [
+    L('A', 'ബസ് സ്റ്റോപ്പിൽ ആ പരസ്യത്തിന് മുന്നിൽ എപ്പോഴും ആരെങ്കിലും ഫോണും പിടിച്ച് നിൽക്കുന്നുണ്ടാവും.', "There's always someone standing in front of that bus-stop ad with their phone out."),
+    L('B', 'QR സ്കാൻ ചെയ്യുന്നതാ. ബസ് വരുമ്പോൾ പോലും കയറില്ല.', "Scanning the QR. They don't even get on when the bus comes."),
+    L('A', 'ഇന്നലെ ഒരാളെ ഞാൻ വിസിൽ അടിച്ച് വിളിക്കേണ്ടി വന്നു.', 'Yesterday I had to whistle one of them aboard.', 0, 'laugh'),
+  ] },
+  { id: 'p_anjooran', type: 'player', topic: 'films', roles: { A: ['vasu', 'sreedharan', 'mathai', 'leela'] }, once: 'ever', weight: 3, steps: [
+    { ask: 'A', ml: '{P}, ആ അഞ്ഞൂറാന്റെ പോസ്റ്റർ നീ ഒട്ടിച്ചതാണോ?', en: '{Pen}, did you put up that Anjooran poster?', choices: [
+      { ml: 'അതെ, കടയ്ക്ക് ഒരു ഐശ്വര്യം.', en: 'Yes, it brings the shop luck.', reply: [L('A', 'അഞ്ഞൂറാൻ നോക്കി നിൽക്കുമ്പോൾ ആരും കടം പറയില്ല.', 'With Anjooran watching, nobody will dare ask for credit.', 0, 'laugh')] },
+      { ml: 'കേറി വാടാ മക്കളേ, അതാ കടയുടെ മുദ്രാവാക്യം.', en: '"Keri vaada makkale", that\'s the shop\'s motto.', fav: { A: 1 }, reply: [L('A', 'ഹഹ, അത് കൊള്ളാം!', 'Haha, I love it!', 0, 'laugh')] },
+      { ml: 'അത് പണ്ടേ അവിടെയുണ്ട്.', en: "It's been there forever.", reply: [L('A', 'ഈ കടയ്ക്ക് അഞ്ഞൂറാനെക്കാൾ പ്രായമുണ്ടാവും.', "This shop's probably older than Anjooran.", 0, 'poster')] },
+    ] },
+  ] },
+  { id: 'p_busad_board', type: 'player', topic: 'busad', roles: { A: ['shaji', 'babu', 'leela', 'rajan'] }, once: 'ever', weight: 2, when: (c) => c.day >= 2, steps: [
+    { ask: 'A', ml: '{P}, ബസ് സ്റ്റോപ്പിലെ ആ ഡിസൈനറെ അറിയുമോ? നിന്റെ ബോർഡ് ചെയ്തത് അവനാണോ?', en: '{Pen}, know that designer from the bus-stop ad? Did he do your signboard?', choices: [
+      { ml: 'അതെ, അവൻ തന്നെ.', en: "Yes, that's him.", reply: [L('A', 'അതാ ബോർഡിന് ഇത്ര ഭംഗി. എനിക്കും ഒന്ന് വേണം.', "That's why the board looks so good. I want one too.", 0, 'nod')] },
+      { ml: 'അറിയില്ല, QR സ്കാൻ ചെയ്ത് നോക്ക്.', en: "Don't know. Scan the QR and see.", reply: [L('A', 'ശരി, പോകുമ്പോൾ നോക്കാം.', "Okay, I'll check on my way out.")] },
     ] },
   ] },
 
