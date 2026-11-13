@@ -8,6 +8,10 @@ export interface SaveData {
   convoHistory: Record<string, number>;
   credit: { name: string; amount: number }[];
   umbrella?: { owner: string; day: number } | null;
+  /** The shop's savings (each day's takings, minus wages), carried from day to day. */
+  savings?: number;
+  /** A hired helper. */
+  helper?: { hired: boolean; since: number } | null;
 }
 export interface Settings {
   quality: 'low' | 'medium' | 'high';
