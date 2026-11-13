@@ -11,7 +11,7 @@ export interface SaveData {
   /** The shop's savings (each day's takings, minus wages), carried from day to day. */
   savings?: number;
   /** A hired helper. */
-  helper?: { hired: boolean; since: number } | null;
+  helper?: { hired: boolean; since: number; tasks?: Partial<Record<string, boolean>>; mood?: number; paidDay?: number; lastWage?: number; lastWageRec?: number; quitting?: boolean } | null;
 }
 export interface Settings {
   quality: 'low' | 'medium' | 'high';
