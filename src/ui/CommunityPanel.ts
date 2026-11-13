@@ -297,6 +297,9 @@ export class CommunityPanel {
         if (!hit) { showTag(e); if (this.boards.stickerAt(p.x, p.y)) return; $s.textContent = CommunityApi.anyoneCanMove ? 'Grab a sticker to move it, or choose a new one.' : 'You can move your own stickers (dotted rings), or choose a new one.'; return; }
         drag = { id: hit.id, dx: p.x - hit.x, dy: p.y - hit.y, x: hit.x, y: hit.y };
         this.select('sticker', hit.id);
+        // the Tilt slider now tilts this sticker
+        tilting = hit.id; $rot.value = String(hit.rot);
+        $s.textContent = 'Drag to move it, or use Tilt to turn it.';
       }
       cv.setPointerCapture(e.pointerId); place(e);
     });
@@ -316,7 +319,21 @@ export class CommunityPanel {
     cv.addEventListener('pointerup', () => { void drop(); });
     cv.addEventListener('pointercancel', () => { void drop(); });
     $size.addEventListener('change', () => { if (this.sticker) { this.sticker.size = Number($size.value); draw(); } });
-    $rot.addEventListener('input', () => { if (this.sticker) { this.sticker.rot = Number($rot.value); draw(); } });
+    // Tilt: a new sticker before it's stuck, or (yours / any, as admin) the sticker you last picked
+    let tilting: string | null = null; let tiltT = 0;
+    $rot.addEventListener('input', () => {
+      if (this.sticker) { this.sticker.rot = Number($rot.value); draw(); return; }
+      const st = tilting ? this.boards.stickers.find((x) => x.id === tilting) : null;
+      if (!st || !CommunityApi.canMove(st.id)) { $s.textContent = 'Tap a sticker you can move first, then use Tilt.'; return; }
+      st.rot = Number($rot.value); draw();
+      clearTimeout(tiltT);
+      tiltT = window.setTimeout(async () => { // save once the slider settles
+        $s.textContent = 'Saving…';
+        const r = await CommunityApi.moveSticker(st.id, st.x, st.y, st.rot);
+        $s.textContent = r.ok ? 'Tilted!' : r.error;
+        if (r.ok) void this.boards.drawStickers();
+      }, 400);
+    });
     (this.el.querySelector('#cwFile') as HTMLInputElement).addEventListener('change', async (e) => {
       const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
       $b.disabled = true;
