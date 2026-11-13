@@ -24,3 +24,20 @@ export const SOLDOUT_SEEN: L[] = [l('അയ്യോ, അതിൽ ഇരിപ�
 export const ORDER_NONE: L[] = [l('എന്നാൽ ചായ മാത്രം മതി.', 'Then just the tea.'), l('ശരി, വേണ്ട.', "Okay, never mind.")];
 export const ALT_TPL: L[] = [l('എന്നാൽ ഒരു {alt} തരൂ.', 'Then give me a {altEn}.'), l('എന്നാൽ {alt} മതി.', '{altEn} will do then.')];
 export const ASK_AVAIL: L[] = [l('{snack} ഉണ്ടോ?', 'Any {snackEn}?')];
+
+/** At the bus shelter ad ("You have business, but no design? Scan QR to know more"). */
+export const AD_LOOK: { ml: string; en: string; laugh?: boolean }[] = [
+  { ml: 'ബിസിനസ് ഉണ്ട്, ഡിസൈൻ ഇല്ല... ഇത് എന്നെപ്പറ്റിയാണല്ലോ!', en: "Business, but no design... that's me!", laugh: true },
+  { ml: 'ഒന്ന് സ്കാൻ ചെയ്ത് നോക്കാം.', en: 'Let me scan that.' },
+  { ml: 'കടയുടെ ബോർഡ് മാറ്റണം. ഇത് സേവ് ചെയ്തു വെക്കാം.', en: 'My shop board needs redoing. Saving this one.' },
+  { ml: 'ഈ കണ്ണടക്കാരനെ എവിടെയോ കണ്ടിട്ടുണ്ട്.', en: "I've seen this fellow with the specs somewhere." },
+  { ml: 'പരസ്യം തന്നെ നല്ല ഡിസൈൻ. ഇതാണ് സാമ്പിൾ.', en: 'The ad itself is a good design. That is the sample.' },
+  { ml: 'QR സ്കാൻ ചെയ്താൽ കാശ് പോവില്ലല്ലോ, അല്ലേ?', en: "Scanning won't take my money, will it?", laugh: true },
+  { ml: 'മോളുടെ കല്യാണക്കുറിക്ക് ഇവനെ വിളിക്കാം.', en: "I could call him for my daughter's wedding card." },
+];
+/** Walking in under the Anjooran poster ("കേറി വാടാ മക്കളെ"). */
+export const POSTER_QUOTE: { ml: string; en: string }[] = [
+  { ml: 'കേറി വാടാ മക്കളേ!', en: '"Keri vaada makkale!" Come on in, kids!' },
+  { ml: 'അഞ്ഞൂറാൻ ഇവിടെയുമുണ്ടല്ലോ!', en: "Anjooran's here too!" },
+  { ml: 'അഞ്ഞൂറാൻ വിളിച്ചാൽ കേറാതിരിക്കാൻ പറ്റുമോ?', en: "When Anjooran calls you in, how can you not?" },
+];
