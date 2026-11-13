@@ -1,7 +1,7 @@
 import { Save } from '../core/Save';
 
 export interface ChoiceOption { ml: string; en: string; cb: () => void }
-export interface ChoiceSet { id: string; title?: { ml: string; en: string }; options: ChoiceOption[]; timeout?: number; onTimeout?: () => void; priority?: number }
+export interface ChoiceSet { id: string; title?: { ml: string; en: string }; /** the question being answered, pinned above the options until answered */ question?: { who: string; color?: string; ml: string; en: string }; options: ChoiceOption[]; timeout?: number; onTimeout?: () => void; priority?: number }
 
 const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -57,6 +57,7 @@ export class UI {
     const el = document.createElement('div');
     el.className = 'sub' + (opts.player ? ' player' : '') + ((opts.heat ?? 0) > 1.5 ? ' heated' : '');
     el.innerHTML = `<span class="who" style="color:${opts.color ?? '#f3d9a4'}">${esc(name)}</span>${this.text(ml, en)}`;
+    el.dataset.en = en; el.dataset.who = name;
     el.style.opacity = String(Math.max(0.35, 1 - (opts.fade ?? 0)));
     this.subsEl.appendChild(el);
     while (this.subsEl.children.length > 4) this.subsEl.removeChild(this.subsEl.firstChild!);
@@ -127,7 +128,17 @@ export class UI {
   private renderChoices() {
     const a = this.active;
     if (!a) { this.choicesEl.classList.remove('show'); this.choicesEl.innerHTML = ''; return; }
-    let html = a.title ? `<div class="ct">${this.text(a.title.ml, a.title.en)}</div>` : '';
+    let html = '';
+    if (a.question) {
+      // the question moves out of the fading subtitles and stays pinned right above its answers
+      for (const el of Array.from(this.subsEl.children) as HTMLElement[]) if (el.dataset.en === a.question.en) el.remove();
+      html += `<div class="q"><span class="who" style="color:${a.question.color ?? '#f3d9a4'}">${esc(a.question.who)}</span>${this.text(a.question.ml, a.question.en)}</div>`;
+    } else if (a.title) {
+      // whoever is asking (an order, the bill, a question): pin their latest line above the answers
+      const said = (Array.from(this.subsEl.children) as HTMLElement[]).reverse().find((el) => el.dataset.who === a.title!.ml && !el.classList.contains('out'));
+      if (said) { html += `<div class="q">${said.innerHTML}</div>`; said.remove(); }
+      else html += `<div class="ct">${this.text(a.title.ml, a.title.en)}</div>`;
+    }
     a.options.forEach((o, i) => { html += `<div class="opt" data-i="${i}"><b>${this.padMode ? ['↑', '→', '↓', '←'][i] : i + 1}</b>${this.text(o.ml, o.en)}</div>`; });
     if (a.timeout) html += `<div class="timer"><div></div></div>`;
     this.choicesEl.innerHTML = html;
