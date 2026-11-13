@@ -6,7 +6,7 @@ import { AskStep, CONVERSATIONS, ConvoCtx, ConvoDef, LineStep, Role, Step, Choic
 import { BYSTANDER } from '../data/dialogue';
 import { chance, pick, weightedPick } from '../core/Random';
 import { Sfx } from '../audio/Synth';
-import { SHOP_POSTER } from '../world/Layout';
+import { SHOP_POSTER, SHOP_PHOTO, SHOP_GROUP_PHOTO } from '../world/Layout';
 
 const HOME: Record<string, { ml: string; to: string; en: string }> = {
   kottayam: { ml: 'കോട്ടയം', to: 'കോട്ടയത്തേക്ക്', en: 'Kottayam' },
@@ -173,7 +173,8 @@ export class ConversationSystem {
     if (act === 'laugh') { npc.model.laughT = 1.3; Sfx.laugh(npc.headPos, npc.voice.pitch * 1.3); }
     if (act === 'nod') npc.model.nodT = 1;
     if (act === 'lookP') npc.lookTarget = g.player.camera.position.clone();
-    if (act === 'poster') { const back = npc.lookTarget; npc.lookTarget = SHOP_POSTER.clone(); later(() => { if (npc.inConversation) npc.lookTarget = back; }, 2600); }
+    const wallThing = act === 'poster' ? SHOP_POSTER : act === 'photo' ? SHOP_PHOTO : act === 'groupPhoto' ? SHOP_GROUP_PHOTO : null;
+    if (wallThing) { const back = npc.lookTarget; npc.lookTarget = wallThing.clone(); later(() => { if (npc.inConversation) npc.lookTarget = back; }, 2600); }
     if (act === 'lookOther') npc.lookTarget = new THREE.Vector3(npc.pos.x - 2, 3, npc.pos.z - 1);
   }
 
@@ -204,6 +205,7 @@ export class ConversationSystem {
     const choices = step.choices.filter((c) => !c.show || c.show(ctx));
     g.ui.offer({
       id: 'ask', title: { ml: npc.nameMl, en: npc.name }, priority: 6, timeout: 15,
+      question: step.ml !== '...' ? { who: npc.nameMl, color: npc.color, ml, en } : undefined,
       options: choices.slice(0, 4).map((c) => ({ ml: this.tpl(c.ml, a.cast, false), en: this.tpl(c.en, a.cast, true), cb: () => this.answer(c) })),
       onTimeout: () => { if (!this.active) return; a.asked = false; a.queue.unshift(...(step.timeout ?? [])); a.wait = 0.2; },
     });
