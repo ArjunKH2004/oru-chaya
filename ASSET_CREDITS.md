@@ -47,7 +47,10 @@ Custom-modelled in code (procedural Three.js geometry), as the identity-defining
 - Tea glasses (with liquid level and foam), aluminium tea kettle, milk pan, tea "sock" strainer, stove & gas cylinder, steel tumblers, candy jars, weighing scale, cash tin, money.
 - The vintage valve radio ("NILA · 1974"), with working needle and glowing dial.
 - People (11 regulars + passers-by), autorickshaw, private bus, scooters, bicycles, car.
-- Coconut palms, banana plants, rubber plantation, bushes, distant hills, houses, compound walls, gates, electric poles & wires, bus stop, roadside shrine, milestone.
+- Coconut palms, banana plants, rubber plantation, bushes, distant hills, houses, compound walls, gates, electric poles & wires with street lamps, bus stop, roadside shrine, milestone.
+
+Banana model: "banana" from the Food Kit by Kenney (www.kenney.nl), CC0 1.0. Its geometry is baked into
+`src/world/bananaMesh.ts` and cloned 187 times into the hanging bunch at the shop front.
 
 Procedural canvas textures (generated at runtime): palm-leaf weave and thatch, all
 signboards, fictional political/film/soap posters, newspaper, March-2019 calendar,
