@@ -299,7 +299,8 @@ export class CommunityPanel {
         this.select('sticker', hit.id);
         // the Tilt slider now tilts this sticker
         tilting = hit.id; $rot.value = String(hit.rot);
-        $s.textContent = 'Drag to move it, or use Tilt to turn it.';
+        $size.value = hit.size >= 0.16 ? '0.18' : '0.135';
+        $s.textContent = 'Drag to move it, or change its Size or Tilt.';
       }
       cv.setPointerCapture(e.pointerId); place(e);
     });
@@ -318,9 +319,18 @@ export class CommunityPanel {
     };
     cv.addEventListener('pointerup', () => { void drop(); });
     cv.addEventListener('pointercancel', () => { void drop(); });
-    $size.addEventListener('change', () => { if (this.sticker) { this.sticker.size = Number($size.value); draw(); } });
-    // Tilt: a new sticker before it's stuck, or (yours / any, as admin) the sticker you last picked
     let tilting: string | null = null; let tiltT = 0;
+    // Size: a new sticker before it's stuck, or the sticker you picked (yours, or any as admin)
+    $size.addEventListener('change', async () => {
+      if (this.sticker) { this.sticker.size = Number($size.value); draw(); return; }
+      const st = tilting ? this.boards.stickers.find((x) => x.id === tilting) : null;
+      if (!st || !CommunityApi.canMove(st.id)) { $s.textContent = 'Tap a sticker you can move first, then pick a size.'; return; }
+      const old = st.size; st.size = Number($size.value); draw(); $s.textContent = 'Saving…';
+      const r = await CommunityApi.moveSticker(st.id, st.x, st.y, st.rot, st.size);
+      if (!r.ok) { st.size = old; draw(); $s.textContent = r.error; return; }
+      $s.textContent = 'Resized!'; void this.boards.drawStickers();
+    });
+    // Tilt: a new sticker before it's stuck, or (yours / any, as admin) the sticker you last picked
     $rot.addEventListener('input', () => {
       if (this.sticker) { this.sticker.rot = Number($rot.value); draw(); return; }
       const st = tilting ? this.boards.stickers.find((x) => x.id === tilting) : null;
