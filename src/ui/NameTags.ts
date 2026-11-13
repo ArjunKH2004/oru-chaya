@@ -79,8 +79,8 @@ export class NameTags {
       n.model.head.getWorldPosition(this.tmp);
       t.sprite.position.set(this.tmp.x, this.tmp.y + 0.3, this.tmp.z);
       const d = cam.distanceTo(t.sprite.position);
-      // ~17 cm tall up close; the playable character's tag keeps a readable size however far away you fly
-      const hgt = gold ? Math.max(0.2, d * 0.045) : 0.17;
+      // ~8.5 cm tall up close; the playable character's tag keeps a readable size however far away you fly
+      const hgt = gold ? Math.max(0.1, d * 0.0225) : 0.085;
       t.sprite.scale.set(hgt * t.sprite.userData.aspect, hgt, 1);
       const fade = gold ? 1 : 1 - Math.min(1, Math.max(0, (d - NEAR) / (FAR - NEAR)));
       t.mat.opacity = fade;
