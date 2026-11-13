@@ -14,6 +14,11 @@ export const HIRE_COST = 300;
 export const DAILY_WAGE = 100;
 
 type Step = () => boolean;
+const BACK_TO_WORK = [
+  { ml: 'ഒരു മിനിറ്റ്, ചായ എടുക്കട്ടെ.', en: 'One minute, let me get that tea.' },
+  { ml: 'ബാക്കി പിന്നെ പറയാം. പണിയുണ്ട്.', en: "Tell you the rest later. Work's calling." },
+  { ml: 'അയ്യോ, ആളുകൾ കാത്തിരിക്കുന്നു!', en: 'Ayyo, people are waiting!' },
+];
 const BEHIND = -2.05, BENCH = -2.85;
 
 /**
@@ -38,6 +43,8 @@ export class Helper {
       height: 0.96, build: 0.92,
     });
     this.body.extra = false;
+    this.body.fixedId = 'appu'; this.body.color = '#9fd3ff';
+    this.body.voice = { pitch: 175, speed: 1.15, breath: 0.6 };
     this.body.name = 'Appu (helper)'; this.body.nameMl = 'അപ്പു';
     this.body.speed = 2.0;
     this.body.calls = 'ചേട്ടാ'; this.body.callsEn = 'chetta';
@@ -45,6 +52,12 @@ export class Helper {
 
   get hired() { return !!this.game.save.data.helper?.hired; }
   get here() { return this.body.present; }
+  /** Free to chat: at his spot with nothing in hand and nothing on. */
+  get free() {
+    const b = this.body;
+    return b.present && !this.steps.length && !this.glass && !this.carrying && !b.inConversation && b.busyTalking <= 0
+      && this.game.routine.open && b.pos.distanceTo(V(2.0, 0, BEHIND)) < 0.6;
+  }
 
   /** Turn up for work (start of the day, or right after being hired). */
   arrive() {
@@ -93,6 +106,12 @@ export class Helper {
   // ── what to do next ──
   private plan() {
     const g = this.game;
+    // chatting: carry on unless there's work waiting, then excuse himself
+    if (this.body.inConversation) {
+      if (!this.nextDrink() && !(g.food.needsRestock && !g.food.isRestocking) && !g.tea.dirtyOnTables.length) return;
+      g.convo.abortFor(this.body);
+      const l = pick(BACK_TO_WORK); this.body.say(l.ml, l.en);
+    }
     if (this.glass) { this.findCustomerFor(); return; }
     if (this.carrying) { this.wash(); return; }
     // a drink someone's waiting for, that nobody's making yet
