@@ -105,6 +105,9 @@ pass through walls. **WASD** fly · **Space / Shift** up / down · **Ctrl** fast
 flying speed · **left-click** someone to see through their eyes (**Shift** to leave). Switching back
 puts you where the shopkeeper was standing.
 
+**Name tags**, Minecraft style, float above everyone (Settings → Name tags to turn them off). In
+Spectator the shopkeeper's gold "Shopkeeper (you)" tag shows through walls, so you can always find him.
+
 ## Continue where you left off
 
 The day autosaves every few seconds, and again when you close the tab, switch away
