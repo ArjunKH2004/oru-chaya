@@ -66,7 +66,8 @@ export class NPC {
     this.anchor.add(this.model.root);
     game.scene.add(this.anchor);
   }
-  get id() { return this.def?.id ?? 'extra'; }
+  fixedId?: string;         // for characters without a def (Appu)
+  get id() { return this.def?.id ?? this.fixedId ?? 'extra'; }
   get present() { return this.model.root.visible && this.state !== 'gone' && this.state !== 'outside'; }
   get inShop() { return ['ordering', 'toSeat', 'waiting', 'consuming', 'lingering', 'toPay', 'paying', 'toCounter'].includes(this.state); }
   get seated() { return this.model.pose === 'sit'; }
