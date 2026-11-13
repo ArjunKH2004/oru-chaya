@@ -6,6 +6,7 @@ import { AskStep, CONVERSATIONS, ConvoCtx, ConvoDef, LineStep, Role, Step, Choic
 import { BYSTANDER } from '../data/dialogue';
 import { chance, pick, weightedPick } from '../core/Random';
 import { Sfx } from '../audio/Synth';
+import { SHOP_POSTER } from '../world/Layout';
 
 const HOME: Record<string, { ml: string; to: string; en: string }> = {
   kottayam: { ml: 'കോട്ടയം', to: 'കോട്ടയത്തേക്ക്', en: 'Kottayam' },
@@ -172,6 +173,7 @@ export class ConversationSystem {
     if (act === 'laugh') { npc.model.laughT = 1.3; Sfx.laugh(npc.headPos, npc.voice.pitch * 1.3); }
     if (act === 'nod') npc.model.nodT = 1;
     if (act === 'lookP') npc.lookTarget = g.player.camera.position.clone();
+    if (act === 'poster') { const back = npc.lookTarget; npc.lookTarget = SHOP_POSTER.clone(); later(() => { if (npc.inConversation) npc.lookTarget = back; }, 2600); }
     if (act === 'lookOther') npc.lookTarget = new THREE.Vector3(npc.pos.x - 2, 3, npc.pos.z - 1);
   }
 
