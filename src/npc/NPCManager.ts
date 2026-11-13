@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import type { Game } from '../core/Game';
 import { NPC } from './NPC';
 import { EXTRAS, NPCS, NPCDef, OrderOption, Visit } from '../data/npcs';
-import { NAV_NODES, ORDER_SPOTS, SEATS, SeatDef, SHELTER_SPOTS, WAIT_SPOTS, QUEUE_SPOTS, SHOP, V, ROAD, groundHeight } from '../world/Layout';
+import { BUS_AD, BUS_STOP, SHOP_POSTER, NAV_NODES, ORDER_SPOTS, SEATS, SeatDef, SHELTER_SPOTS, WAIT_SPOTS, QUEUE_SPOTS, SHOP, V, ROAD, groundHeight } from '../world/Layout';
 import { pathBetween, route } from './NPCNavigation';
 import { parseTime } from '../world/TimeSystem';
 import { RNG, pick, chance, weightedPick } from '../core/Random';
-import { ANOTHER, ANOTHER_RAIN, BYE, GIVE_UP, GREET_FAMILIAR, GREET_NEW, RAIN_ARRIVE, RAIN_WAIT, REMINDERS, SHUTTER_WAIT } from '../data/dialogue';
+import { ANOTHER, ANOTHER_RAIN, BYE, GIVE_UP, GREET_FAMILIAR, GREET_NEW, RAIN_ARRIVE, RAIN_WAIT, REMINDERS, SHUTTER_WAIT, AD_LOOK, POSTER_QUOTE } from '../data/dialogue';
 import { events } from '../core/Events';
 import { randomOrder } from '../data/randomPeople';
 import { ItemId } from '../data/foods';
@@ -179,7 +179,7 @@ export class NPCManager {
     npc.speed = 1.2 + Math.random() * 0.15; npc.wet = g.weather.rain > 0.15;
     const from = visit.from ?? 'east';
     if (from === 'bus') {
-      g.traffic.spawnBus({ waitFor: npc, onStopped: (door) => { npc.spawn(door); this.arrive(npc); } });
+      g.traffic.spawnBus({ waitFor: npc, onStopped: (door) => { npc.spawn(door); if (!npc.tutor && chance(0.4)) this.viewAd(npc, () => this.arrive(npc)); else this.arrive(npc); } });
       return;
     }
     if (from === 'auto') {
@@ -210,6 +210,10 @@ export class NPCManager {
       return;
     }
     if (g.weather.rain > 0.3 && chance(0.6)) { const l = pick(RAIN_ARRIVE); npc.say(l.ml, l.en); }
+    else if (!npc.extra && !npc.tutor && chance(0.1)) { // a glance at the Anjooran poster on the way in
+      const l = pick(POSTER_QUOTE); npc.lookTarget = SHOP_POSTER.clone(); npc.say(l.ml, l.en); npc.model.laughT = 1.1;
+      later(() => { if (npc.lookTarget?.equals(SHOP_POSTER)) npc.lookTarget = null; }, 2500);
+    }
     this.goToCounter(npc);
   }
 
@@ -497,6 +501,14 @@ export class NPCManager {
     };
     if (from === 'auto') { npc.walk(pathBetween(npc.pos, g.traffic.autoDoor(), 'west'), finish); return; }
     const exitNode = npc.extra ? (npc.pos.x > 0 ? 'eastFar' : 'westFar') : ORIGIN[from];
+    // heading east (or to the bus)? some stop at the bus shelter to look at the ad on the way
+    if ((exitNode === 'eastFar' || exitNode === 'busStop') && g.weather.rain < 0.15 && g.time.hour < 19.5 && chance(0.3)) {
+      npc.walk(pathBetween(npc.pos, NAV_NODES.busStop, 'busStop'), () => {
+        if (npc.state !== 'leaving') return;
+        this.viewAd(npc, () => { if (npc.state === 'leaving') npc.walk(pathBetween(npc.pos, NAV_NODES[exitNode], exitNode), finish); });
+      });
+      return;
+    }
     npc.walk(pathBetween(npc.pos, NAV_NODES[exitNode], exitNode), finish);
   }
 
@@ -535,6 +547,18 @@ export class NPCManager {
     for (const e of this.extras) if (e.present && e.state === 'lingering') e.leaveAt = this.game.time.minutes + 3 + Math.random() * 10;
   }
 
+  /** Walk up to the bus shelter ad, scan the QR, say something about it, then carry on. */
+  viewAd(npc: NPC, then: () => void) {
+    const spot = V(BUS_STOP.x + (Math.random() - 0.5) * 1.4, 0, BUS_STOP.z + 0.3);
+    npc.walk([spot], () => {
+      if (!npc.present) return;
+      npc.face(V(spot.x, 0, BUS_AD.z)); npc.lookTarget = V(spot.x * 0.3 + BUS_AD.x * 0.7, BUS_AD.y, BUS_AD.z);
+      const prev = npc.model.armPose; npc.model.armPose = 'phone';
+      later(() => { if (!npc.present) return; const l = pick(AD_LOOK); npc.say(l.ml, l.en); if (l.laugh) npc.model.laughT = 1.2; }, 1400);
+      later(() => { if (!npc.present) return; npc.model.armPose = prev === 'phone' ? 'idle' : prev; npc.lookTarget = null; then(); }, 6000);
+    });
+  }
+
   private spawnPedestrian() {
     const e = this.extras.find((x) => !x.present); if (!e) return;
     if (this.extras.filter((x) => x.present).length > 4) return;
@@ -542,6 +566,11 @@ export class NPCManager {
     const z = Math.random() < 0.5 ? ROAD.walkNear : ROAD.farEdge - 0.4;
     const a = V(east ? 48 : -48, 0, z), b = V(east ? -48 : 48, 0, z);
     e.wantOrder = undefined; e.spawn(a); e.state = 'passing'; e.visit = null; e.order = null; e.speed = 1.0 + Math.random() * 0.4;
+    if (z === ROAD.walkNear && chance(0.6)) { // some stop at the bus shelter to look at the ad
+      const dir = east ? -1 : 1;
+      e.walk([V(BUS_STOP.x - dir * 1.6, 0, z)], () => this.viewAd(e, () => e.walk([V(BUS_STOP.x + dir * 1.6, 0, z), b], () => e.despawn())));
+      return;
+    }
     e.walk([b], () => e.despawn());
   }
 }
