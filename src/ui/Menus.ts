@@ -58,6 +58,7 @@ export class Menus {
   }
   progress(f: number, text?: string) {
     ($('loadbar') as HTMLElement).style.width = `${Math.round(f * 100)}%`;
+    const pct = document.getElementById('loadpct'); if (pct) pct.textContent = `${Math.round(f * 100)}%`;
     if (text) $('loadtext').textContent = text;
   }
   /** Show "Continue" when there's an unfinished day saved. */
