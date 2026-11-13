@@ -106,3 +106,6 @@ export const NAV_EDGES: [string, string][] = [
 ];
 
 export const SHOP_POSTER = V(SHOP.maxX, 1.75, 2.85);
+/** The two framed photos on the back wall: the owner's photo (the muthalali; the player is his shopkeeper), and the Bengaluru group photo beside it. */
+export const SHOP_PHOTO = V(4.1, 2.0, SHOP.backZ);
+export const SHOP_GROUP_PHOTO = V(4.78, 2.0, SHOP.backZ);
