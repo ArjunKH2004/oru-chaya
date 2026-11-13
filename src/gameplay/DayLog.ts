@@ -20,6 +20,7 @@ export class DayLog {
   satDown = 0;
   breaks = 0;
   wagePaid = 0;
+  wageRec = 0;
   helperQuit = false;
   helperServed = 0;
   helperWashed = 0;
