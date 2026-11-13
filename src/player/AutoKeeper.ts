@@ -91,8 +91,8 @@ export class AutoKeeper {
     const o = this.nextOrder();
     if (o) { this.serve(o); return; }
     // housekeeping
-    if (g.food.needsRestock) { this.go(V(SPOTS.crate.x, 0, BENCH), () => g.food.startRestock()); this.wait(() => !g.food.isRestocking, 20); return; }
-    if (g.tea.dirtyOnTables.length && r.open) { this.collectDirty(); return; }
+    if (g.food.needsRestock && !g.food.isRestocking) { this.go(V(SPOTS.crate.x, 0, BENCH), () => g.food.startRestock()); this.wait(() => !g.food.isRestocking, 20); return; }
+    if (g.tea.dirtyOnTables.length && r.open && !this.appu) { this.collectDirty(); return; }
     if (g.tea.clean < 3 && g.hands.dirtyGlasses().length) { this.wash(); return; }
     // nothing to do: stand behind the counter, facing the customers
     const home = V(0.6, 0, BEHIND);
@@ -100,16 +100,20 @@ export class AutoKeeper {
     else this.body.face(V(0.6, 0, 2));
   }
 
+  /** With Appu at work, teas and water are his job: the shopkeeper does the snacks (as you would). */
+  private get appu() { return this.game.helper.here; }
+  private mine(o: Order) { return this.game.orders.remaining(o).filter((it) => !this.appu || isSnack(it.id)); }
+
   private nextOrder(): Order | null {
     const g = this.game;
-    const orders = g.npcs.present().map((n) => n.order).filter((o): o is Order => !!o && o.confirmed && !g.orders.complete(o));
+    const orders = g.npcs.present().map((n) => n.order).filter((o): o is Order => !!o && o.confirmed && !g.orders.complete(o) && this.mine(o).length > 0);
     orders.sort((a, b) => b.npc.reminderT - a.npc.reminderT);
     return orders[0] ?? null;
   }
 
   private serve(o: Order) {
     const g = this.game;
-    const it = g.orders.remaining(o)[0]; if (!it) return;
+    const it = this.mine(o)[0]; if (!it) return;
     if (isSnack(it.id)) {
       const id = it.id as SnackId;
       if (!g.food.available(id)) {
