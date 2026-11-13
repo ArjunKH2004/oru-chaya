@@ -14,6 +14,8 @@ export const SHOP = {
 export const ROAD = { nearEdge: 7.0, farEdge: 13.0, laneNear: 8.6, laneFar: 11.4, drainNear: 6.5, walkNear: 7.35 };
 export const JUNCTION_X = -24;
 export const BUS_STOP = V(14, 0, 5.4);
+/** Things people look at: the ad inside the bus shelter, the Anjooran poster inside the shop. */
+export const BUS_AD = V(BUS_STOP.x, 1.42, BUS_STOP.z - 0.76);
 
 export const SPOTS = {
   playerStart: V(0.5, 0, -2.4),
@@ -102,3 +104,5 @@ export const NAV_EDGES: [string, string][] = [
   ['aisleBack', 'midA'], ['counterW', 'midA'], ['midA', 'leftB'], ['counterW', 'leftA'], ['leftA', 'leftB'],
   ['verC', 'midB'], ['midB', 'leftB'], ['aisle', 'right'], ['verR', 'right'], ['entry', 'midB'],
 ];
+
+export const SHOP_POSTER = V(SHOP.maxX, 1.75, 2.85);
