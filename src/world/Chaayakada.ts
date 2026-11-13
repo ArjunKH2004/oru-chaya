@@ -587,10 +587,32 @@ export class Chaayakada {
       const a = (j / 6) * Math.PI * 2; b.position.set(Math.cos(a) * 0.09, -0.2 - i * 0.075, Math.sin(a) * 0.09); b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); bunch.add(b);
     }
     this.dyn.add(bunch);
+    // 4 strips of 8 sachets (10 × 12 cm each), one product per strip.
+    // Custom designs: public/assets/sachets/sachet1.png … sachet4.png (5:6, e.g. 500×600), one per strip, numbered left to right as seen from inside the shop.
+    // Until a design is there, the strip shows the old repeating colours. Both sides are printed and face outwards, so text never reads mirrored.
     const sachetCols = [0xe63946, 0xf4a261, 0x2a9d8f, 0xe9c46a, 0x457b9d];
-    for (let s = 0; s < 4; s++) for (let i = 0; i < 8; i++) {
-      const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.12), new THREE.MeshStandardMaterial({ color: sachetCols[(s + i) % 5], roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }));
-      sm.position.set(2.2 + s * 0.14, 2.75 - i * 0.13, 3.38); sm.rotation.y = (Math.random() - 0.5) * 0.3; this.root.add(sm);
+    const sachetGeo = new THREE.PlaneGeometry(0.1, 0.12);
+    for (let s = 0; s < 4; s++) {
+      const fronts: THREE.MeshStandardMaterial[] = [];
+      for (let i = 0; i < 8; i++) {
+        const front = new THREE.MeshStandardMaterial({ color: sachetCols[(s + i) % 5], roughness: 0.4, metalness: 0.3 });
+        fronts.push(front);
+        const sm = new THREE.Group();
+        const f = new THREE.Mesh(sachetGeo, front); f.rotation.y = Math.PI; // the side seen from inside the shop
+        const b = new THREE.Mesh(sachetGeo, front);                          // the side seen from the road
+        sm.add(f, b);
+        // strip 1 is leftmost seen from inside; not batched, so the designs can load in later
+        sm.position.set(2.2 + (3 - s) * 0.14, 2.75 - i * 0.13, 3.38); sm.rotation.y = (Math.random() - 0.5) * 0.3; this.dyn.add(sm);
+      }
+      void fetch(`assets/sachets/sachet${s + 1}.png`).then((r) => (r.ok && (r.headers.get('content-type') ?? '').startsWith('image') ? r.blob() : null)).then((b) => {
+        if (!b) return;
+        const url = URL.createObjectURL(b);
+        new THREE.TextureLoader().load(url, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+          for (const m of fronts) { m.map = tex; m.color.set(0xffffff); m.needsUpdate = true; }
+          URL.revokeObjectURL(url);
+        });
+      }).catch(() => {});
     }
     // ceiling fan (CC0 model; blades spin)
     const fan = Assets.model('ceiling_fan'); fan.position.set(SPOTS.fan.x, 3.42 + SHOP.floorY, SPOTS.fan.z); fan.scale.setScalar(1.0);
