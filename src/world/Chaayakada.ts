@@ -512,7 +512,7 @@ export class Chaayakada {
     cg.strokeStyle = '#c03030'; cg.lineWidth = 2.5; cg.beginPath(); cg.arc(30 + (13 % 7) * 33, 250 + Math.floor(13 / 7) * 22 - 5, 12, 0, 7); cg.stroke();
     weatherCanvas(cg, 256, 360, 0.7);
     add(new THREE.MeshStandardMaterial({ map: canvasToTexture(cc) }), 0.42, 0.59, -3.2, 2.0, SHOP.backZ - 0.02, 0, 'calendar');
-    // framed old photograph (owner's father at the same shop)
+    // framed photograph of the owner (the muthalali); the player is only his shopkeeper
     const [pc, pg] = makeCanvas(200, 250);
     pg.fillStyle = '#d8c8a0'; pg.fillRect(0, 0, 200, 250);
     pg.fillStyle = '#6a5a40'; pg.fillRect(20, 140, 160, 90);
