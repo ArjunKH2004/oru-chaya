@@ -135,6 +135,7 @@ export class Helper {
 
   hire() {
     const s = this.game.save.data;
+    if ((s.savings ?? 0) < HIRE_COST) { this.game.ui.note(`You need ₹${HIRE_COST} in savings to hire Appu.`, `₹${HIRE_COST} വേണം.`, 4); return; }
     s.savings = (s.savings ?? 0) - HIRE_COST;
     s.helper = { hired: true, since: s.day, tasks: { ...DEFAULT_TASKS }, mood: 1 };
     this.game.save.write();
