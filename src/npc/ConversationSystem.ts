@@ -60,6 +60,7 @@ export class ConversationSystem {
   private tryStart() {
     const g = this.game;
     const free = g.npcs.available();
+    if (g.helper?.free) free.push(g.helper.body); // Appu joins in when he's not busy
     if (!free.length) return;
     const playerNear = (n: NPC) => g.player.pos.distanceTo(n.pos) < 7.5;
     const candidates: { def: ConvoDef; cast: Partial<Record<Role, NPC>> }[] = [];
@@ -90,7 +91,7 @@ export class ConversationSystem {
     const used = new Set<NPC>();
     for (const r of ['A', 'B', 'C'] as Role[]) {
       const spec = def.roles[r]; if (!spec) continue;
-      const pool = free.filter((n) => !used.has(n) && (spec === '*' || spec.includes(n.id)));
+      const pool = free.filter((n) => !used.has(n) && (spec === '*' ? n.id !== 'appu' : spec.includes(n.id))); // Appu only plays parts written for him
       // conversation partners should be reasonably close to each other
       const near = cast.A ? pool.filter((n) => n.pos.distanceTo(cast.A!.pos) < 6.5) : pool;
       if (!near.length) return null;
@@ -178,6 +179,7 @@ export class ConversationSystem {
     const a = this.active; if (!a) return; const g = this.game;
     const cast = Object.values(a.cast);
     const others = g.npcs.present().filter((n) => !cast.includes(n) && (n.inShop || n.state === 'sheltering') && n.busyTalking <= 0);
+    if (g.helper?.free && !cast.includes(g.helper.body)) others.push(g.helper.body);
     if (!others.length) return;
     const b = pick(others);
     b.lookTarget = cast[0]!.headPos;
