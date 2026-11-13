@@ -75,7 +75,7 @@ export const CommunityApi = {
       return r;
     });
   },
-  moveSticker(id: string, x: number, y: number, rot: number) {
-    return send(`/stickers/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json', ...(this.isAdmin ? { authorization: `Bearer ${this.adminToken}` } : {}) }, body: JSON.stringify({ key: this.keyFor(id) ?? '', x, y, rot }) });
+  moveSticker(id: string, x: number, y: number, rot: number, size?: number) {
+    return send(`/stickers/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json', ...(this.isAdmin ? { authorization: `Bearer ${this.adminToken}` } : {}) }, body: JSON.stringify({ key: this.keyFor(id) ?? '', x, y, rot, size }) });
   },
 };
