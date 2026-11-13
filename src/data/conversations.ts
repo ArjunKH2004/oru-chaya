@@ -248,6 +248,58 @@ export const CONVERSATIONS: ConvoDef[] = [
     L('B', 'അവനോട് ചോദിക്കണ്ട. അവൻ ചായ ഉണ്ടാക്കട്ടെ.', "Don't ask him. Let him make tea.", 3),
   ] },
 
+  // ───────────── Appu, the helper (only cast when he's hired and free) ─────────────
+  { id: 'c_appu_studies', type: 'casual', topic: 'appu', roles: { A: ['vasu'], B: ['appu'] }, steps: [
+    L('A', 'അപ്പൂ, പഠിത്തം എങ്ങനെ പോകുന്നു?', 'Appu, how are your studies going?'),
+    L('B', 'രാത്രി പഠിക്കുന്നുണ്ട് മാഷേ. പകൽ ഇവിടെ.', 'I study at night, Mash. Days are for here.'),
+    L('A', 'നല്ലത്. ജോലിയും പഠിത്തവും ഒരുമിച്ച്, അതാണ് മിടുക്ക്.', "Good. Work and study together, that's real cleverness.", 0, 'nod'),
+    L('B', 'മാഷ് പറഞ്ഞാൽ പിന്നെ ശരിയാവും.', 'If Mash says so, it must be true.', 0, 'laugh'),
+  ] },
+  { id: 'c_appu_cricket', type: 'casual', topic: 'appu', roles: { A: ['kunjappan', 'rahul'], B: ['appu'] }, steps: [
+    L('A', 'അപ്പൂ, ഞായറാഴ്ച കളിക്കാൻ വരുന്നോ?', 'Appu, coming to play on Sunday?'),
+    L('B', 'ചേട്ടൻ ലീവ് തന്നാൽ വരാം.', "If the boss gives me leave, I'll come."),
+    L('A', '{P}, ഇവന് ഒരു ദിവസം ലീവ് കൊടുക്ക്! ഞങ്ങൾക്ക് ഒരു ബൗളർ വേണം.', '{Pen}, give this one a day off! We need a bowler.', 0, 'lookP'),
+    L('B', 'ഞാൻ ബൗളറല്ല, ബാറ്റ്സ്മാനാ.', "I'm not a bowler, I'm a batsman.", 0, 'laugh'),
+  ] },
+  { id: 't_appu_sweet', type: 'tease', topic: 'appu', roles: { A: ['shaji', 'mathai', 'babu'], B: ['appu'] }, steps: [
+    L('A', 'ഇന്നത്തെ ചായ അപ്പു ഉണ്ടാക്കിയതാണോ? മധുരം കുറച്ച് കൂടുതലാ.', "Did Appu make today's tea? It's a bit too sweet."),
+    L('B', 'ചേട്ടന് മധുരം ഇഷ്ടമാണെന്ന് എനിക്കറിയാം.', 'I know you like it sweet, chetta.'),
+    L('A', 'ഹഹ, ഇവൻ ആളെ പഠിച്ചു.', "Haha, this one's learned his customers.", 0, 'laugh'),
+  ] },
+  { id: 't_appu_glass', type: 'tease', topic: 'appu', roles: { A: ['shaji', 'kunjappan', 'mathai'], B: ['appu'] }, steps: [
+    L('A', 'അപ്പൂ, ഇന്ന് എത്ര ഗ്ലാസ് പൊട്ടിച്ചു?', 'Appu, how many glasses broken today?'),
+    L('B', 'ഒന്നുമില്ല! ഇതുവരെ ഒന്നുപോലും പൊട്ടിച്ചിട്ടില്ല.', "None! Not a single one so far."),
+    L('A', 'ഇതുവരെ. ദിവസം തീർന്നില്ലല്ലോ.', "So far. The day isn't over.", 0, 'laugh'),
+  ] },
+  { id: 'c_appu_film', type: 'casual', topic: 'appu', roles: { A: ['appu'], B: ['anu', 'rahul'] }, steps: [
+    L('A', 'ആ പുതിയ സിനിമ കണ്ടോ?', 'Seen that new film?'),
+    L('B', 'കണ്ടു! ഇന്റർവെൽ വരെ സൂപ്പർ.', 'Yes! Superb till the interval.', 0, 'gesture'),
+    L('A', 'അതിനു ശേഷം?', 'And after?'),
+    L('B', 'അതിനു ശേഷം ഞാൻ ഉറങ്ങിപ്പോയി.', 'After that I fell asleep.', 0, 'laugh'),
+  ] },
+  { id: 'c_appu_amma', type: 'casual', topic: 'appu', roles: { A: ['leela'], B: ['appu'] }, steps: [
+    L('A', 'അപ്പൂ, നിന്റെ അമ്മയ്ക്ക് സുഖമാണോ?', 'Appu, is your mother well?'),
+    L('B', 'സുഖമാ ചേച്ചീ. ചേച്ചിയെ തിരക്കി.', 'She is, chechi. She asked after you.'),
+    L('A', 'ശനിയാഴ്ച ഞാൻ വീട്ടിലേക്ക് വരാമെന്ന് പറ.', "Tell her I'll drop by on Saturday."),
+  ] },
+  { id: 'c_appu_umbrella', type: 'casual', topic: 'appu', roles: { A: ['rajan', 'shaji', 'babu', 'leela', 'anu', 'vasu'], B: ['appu'] }, when: (c) => c.raining, steps: [
+    L('A', 'അപ്പൂ, കുട കൊണ്ടുവന്നോ?', 'Appu, did you bring an umbrella?'),
+    L('B', 'ഇല്ല. ഇന്ന് ഇവിടെത്തന്നെ ഉറങ്ങേണ്ടി വരും.', "No. Looks like I'm sleeping here tonight.", 0, 'laugh'),
+  ] },
+  { id: 'p_appu_job', type: 'player', topic: 'appu', roles: { A: ['appu'] }, once: 'day', weight: 2, steps: [
+    { ask: 'A', ml: 'ചേട്ടാ, ഒരു കാര്യം ചോദിച്ചോട്ടെ? ഞാൻ പണി നന്നായി ചെയ്യുന്നുണ്ടോ?', en: 'Chetta, can I ask something? Am I doing the job well?', choices: [
+      { ml: 'നന്നായി ചെയ്യുന്നുണ്ട്.', en: "You're doing well.", fav: { A: 1 }, reply: [L('A', 'സന്തോഷം ചേട്ടാ!', "That makes me happy, chetta!", 0, 'nod')] },
+      { ml: 'കുറച്ചുകൂടി വേഗം വേണം.', en: 'A bit faster would help.', reply: [L('A', 'ശരി ചേട്ടാ, ശ്രമിക്കാം.', "Okay chetta, I'll try.")] },
+      { ml: 'നീയില്ലാതെ ഇവിടെ നടക്കില്ല.', en: "This place wouldn't run without you.", fav: { A: 1 }, reply: [L('A', 'എന്നാൽ ശമ്പളം കൂട്ടുമോ?', 'So... a raise, then?', 0, 'laugh')] },
+    ], timeout: [L('A', 'ശരി, പിന്നെ ചോദിക്കാം.', "Okay, I'll ask later.")] },
+  ] },
+  { id: 'p_appu_rush', type: 'player', topic: 'appu', roles: { A: ['appu'] }, once: 'day', weight: 2, when: (c) => c.hour >= 16, steps: [
+    { ask: 'A', ml: 'ചേട്ടാ, വൈകുന്നേരത്തെ തിരക്ക് തുടങ്ങാറായി. ഗ്ലാസ് കഴുകി വെക്കട്ടെ?', en: 'Chetta, the evening rush is coming. Shall I wash up the glasses now?', choices: [
+      { ml: 'വെക്ക്. നല്ല ബുദ്ധി.', en: 'Go ahead. Good thinking.', reply: [L('A', 'ശരി!', 'Okay!', 0, 'nod')] },
+      { ml: 'ഇപ്പോ കുറച്ച് വിശ്രമിക്ക്.', en: 'Rest a bit for now.', reply: [L('A', 'ചേട്ടൻ നല്ല മുതലാളിയാ.', "You're a good boss, chetta.", 0, 'laugh')] },
+    ] },
+  ] },
+
   // ───────────── addressing the player ─────────────
   { id: 'p_hometown', type: 'player', topic: 'player', roles: { A: ['shaji', 'leela', 'babu', 'vasu'] }, once: 'ever', when: (c) => !c.flag('home'), weight: 5, steps: [
     { ask: 'A', ml: '{P}, നീ ഏത് നാട്ടുകാരനാ?', en: '{Pen}, where are you from?', choices: [
