@@ -18,6 +18,8 @@ export interface Interactable {
 export class InteractionManager {
   private list: Interactable[] = [];
   /** Run an interactable by id (the spectator-mode shopkeeper uses the same tools you do). */
+  /** Replace an interactable's prompt/action (e.g. the cash tin gains hiring options). */
+  override(id: string, patch: Partial<Pick<Interactable, 'prompt' | 'interact'>>) { const it = this.list.find((x) => x.id === id); if (it) Object.assign(it, patch); }
   use(id: string) { this.list.find((x) => x.id === id)?.interact(); }
   private targets: THREE.Object3D[] = [];
   private owner = new Map<THREE.Object3D, Interactable>();
