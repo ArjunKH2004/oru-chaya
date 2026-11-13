@@ -19,6 +19,10 @@ export class DayLog {
   soldOutSaid = 0;
   satDown = 0;
   breaks = 0;
+  wagePaid = 0;
+  helperQuit = false;
+  helperServed = 0;
+  helperWashed = 0;
   moments: string[] = [];
   firstCustomer: string | null = null;
   get teaTotal() { return this.teas.chaya + this.teas.kattan + this.teas.kaapi; }
