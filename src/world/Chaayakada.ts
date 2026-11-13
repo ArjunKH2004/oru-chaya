@@ -531,6 +531,22 @@ export class Chaayakada {
       new THREE.TextureLoader().load(url, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; photoMat.map = tex; photoMat.needsUpdate = true; URL.revokeObjectURL(url); });
     }).catch(() => {});
     void photo;
+    // a second frame beside it: a memory from Bengaluru (2:3 portrait)
+    // custom image: public/assets/photo/bengaluru.png or .jpg (2:3, e.g. 800×1200)
+    const [bc, bg] = makeCanvas(200, 300);
+    bg.fillStyle = '#e9dfc8'; bg.fillRect(0, 0, 200, 300);
+    bg.fillStyle = '#b9a98a'; for (let i = 0; i < 6; i++) { const x = 22 + i * 31, h = 70 + (i % 3) * 14; bg.beginPath(); bg.arc(x, 300 - h - 18, 13, 0, 7); bg.fill(); bg.fillRect(x - 13, 300 - h, 26, h); }
+    weatherCanvas(bg, 200, 300, 0.6);
+    box(0.4, 0.56, 0.03, m.darkWood, 4.78, 2.0, SHOP.backZ - 0.01, this.root);
+    const memMat = new THREE.MeshStandardMaterial({ map: canvasToTexture(bc) });
+    add(memMat, 0.32, 0.48, 4.78, 2.0, SHOP.backZ + 0.01, 0, 'bengaluru');
+    const loadMem = (ext: string): Promise<boolean> => fetch(`assets/photo/bengaluru.${ext}`).then((r) => (r.ok && (r.headers.get('content-type') ?? '').startsWith('image') ? r.blob() : null)).then((b) => {
+      if (!b) return false;
+      const url = URL.createObjectURL(b);
+      new THREE.TextureLoader().load(url, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; memMat.map = tex; memMat.needsUpdate = true; URL.revokeObjectURL(url); });
+      return true;
+    }).catch(() => false);
+    void loadMem('png').then((ok) => { if (!ok) void loadMem('jpg'); });
     // price list board (hanging over the counter, facing customers)
     const prices = handwrittenBoard('വില വിവരം', ['ചായ ........... 12', 'കട്ടൻ ......... 10', 'കാപ്പി ......... 15', 'പഴംപൊരി ..... 15', 'വട ............. 10', 'ബജി ............ 12', 'പഫ്സ് .......... 20'], 512, 520, '#f2ecd8', '#1a2a5a');
     const pb = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.76), new THREE.MeshStandardMaterial({ map: prices })); pb.position.set(1.1, 2.3, -0.87); this.root.add(pb);
