@@ -34,7 +34,6 @@ export class Spectator {
       this.saved = { pos: p.pos.clone(), yaw: p.yaw, pitch: p.pitch };
       this.pos.copy(g.camera.position); this.vel.set(0, 0, 0);
       this.active = true;
-      g.helper.leave(); // in Spectator the computer shopkeeper runs everything
       this.keeper.start(); // the computer takes over the shop
       if (!quiet) g.ui.note('Spectator mode · Esc → Back to running the shop', 'സ്പെക്റ്റേറ്റർ മോഡ്', 2.5);
     } else {
@@ -42,7 +41,6 @@ export class Spectator {
       this.following = null;
       const kp = this.keeper.body.pos.clone();
       this.keeper.stop();
-      if (g.helper.hired) g.helper.arrive();
       if (this.saved) this.saved.pos.copy(kp); // you take over where the shopkeeper was standing
       if (this.saved) { p.pos.copy(this.saved.pos); p.yaw = this.saved.yaw; p.pitch = this.saved.pitch; } // back where you were, never stuck in a wall
       this.active = false;
