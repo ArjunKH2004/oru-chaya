@@ -293,5 +293,9 @@ body.spectating #choices { display: none !important; }
 .hp-step { width: 34px !important; height: 34px; padding: 0 !important; border-radius: 50% !important; font-size: 18px; line-height: 1; }
 .hp-verdict { margin: 8px 0 4px; font-size: 14.5px; min-height: 1.4em; }
 .hp-verdict[data-k=bad] { color: #a3261b; } .hp-verdict[data-k=low] { color: #8a5a12; } .hp-verdict[data-k=fair] { color: #2f6a2a; } .hp-verdict[data-k=high] { color: #1d5a8a; }
-.hp-none { background: transparent !important; }
+.hp-none, .hp-later { background: transparent !important; }
+.hp-letter { margin: 6px 0 10px; font-size: 15px; line-height: 1.45; padding: 10px 12px 8px; background: #fffaf0; border-left: 3px solid var(--accent); border-radius: 6px; }
+.hp-offer { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 6px; }
+.hp-offer .hp-work { font-size: 13.5px; }
+@media (max-width: 560px) { .hp-offer { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .hp-cols { grid-template-columns: 1fr; } }
