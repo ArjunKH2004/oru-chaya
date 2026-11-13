@@ -94,6 +94,8 @@ export class Menus {
     const rng = (id: string, key: keyof typeof s) => { const e = $(id) as HTMLInputElement; e.value = String(s[key]); e.oninput = () => { (s as any)[key] = Number(e.value); this.changed(); }; };
     sel('sQuality', 'quality'); sel('sLang', 'lang'); sel('sWeather', 'weather');
     if (document.getElementById('sControls')) sel('sControls', 'controls');
+    const nt = document.getElementById('sNameTags') as HTMLSelectElement | null;
+    if (nt) { nt.value = s.nameTags === false ? 'off' : 'on'; nt.onchange = () => { s.nameTags = nt.value === 'on'; this.changed(); }; }
     rng('sMaster', 'master'); rng('sRadio', 'radio'); rng('sAmbient', 'ambient'); rng('sDialogue', 'dialogue'); rng('sSens', 'sensitivity'); rng('sFov', 'fov');
     const inv = $('sInvert') as HTMLInputElement; inv.checked = s.invertY; inv.onchange = () => { s.invertY = inv.checked; this.changed(); };
   }
