@@ -24,6 +24,10 @@ export function showMemory(game: Game, img: string, onNext: () => void) {
   if (L.ate.length) items.push(`You ate ${L.ate.map((s) => SNACKS[s as SnackId]?.en.toLowerCase() ?? s).join(', ')}.`);
   if (L.drank.length && !L.ate.length) items.push(`You had a ${DRINKS[L.drank[0] as DrinkId]?.en.split(' (')[0].toLowerCase()} yourself.`);
   if (L.breaks) items.push(L.breaks === 1 ? 'You pulled the shutter down for a break.' : `You pulled the shutter down ${L.breaks} times.`);
+  if (L.helperServed || L.helperWashed) items.push(`Appu served ${L.helperServed} drink${L.helperServed === 1 ? '' : 's'} and washed ${L.helperWashed} glass${L.helperWashed === 1 ? '' : 'es'}.`);
+  if (L.wagePaid) items.push(`Paid Appu ₹${L.wagePaid}. Savings: ₹${game.save.data.savings ?? 0}.`);
+  else if (L.helperQuit) items.push("Couldn't pay Appu today, so he won't be back.");
+  else if (L.takings) items.push(`₹${L.takings} into savings (now ₹${game.save.data.savings ?? 0}).`);
   if (L.paperRead) items.push('You read the paper.');
   if (L.glassesWashed > 4) items.push(`${L.glassesWashed} glasses washed.`);
   if (L.lastCustomerLeft) items.push(`The last customer left at ${L.lastCustomerLeft}.`);
