@@ -167,19 +167,30 @@ export class OrderSystem {
       if (!npc.held) npc.setHeld(obj); else npc.putOnTable(obj, npc.tableItems.length);
       if (d.held.glass.drink === npc.def?.favouriteDrink) g.save.npc(npc.id).familiarity += 0.25;
     } else {
-      g.log.snacksServed++;
-      Sfx.rustle(npc.pos, 2);
-      // snacks go on a small plate on the table (or into the hand)
-      const plate = new THREE.Group();
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0xdfe3e6, metalness: 0.9, roughness: 0.3 }));
-      plate.add(p); obj.position.set(0, 0.02, 0); plate.add(obj); plate.userData.snack = d.held.id;
-      if (npc.seat?.tablePos) npc.putOnTable(plate, npc.tableItems.length); else if (!npc.held) npc.setHeld(plate); else npc.putOnTable(plate, npc.tableItems.length);
+      d.it.delivered--; this.giveSnack(o, d.it, obj, d.held.id); return true;
     }
     if (this.complete(o)) {
       const t = pick(THANKS); npc.say(t.ml, t.en, { toPlayer: true });
       g.npcs.onServed(npc);
     }
     return true;
+  }
+
+  /** A snack goes on a small plate on their table (or into the hand). Used by you and by Appu. */
+  giveSnack(o: Order, it: OrderItem, obj: THREE.Object3D, id: SnackId) {
+    const g = this.game, npc = o.npc;
+    it.delivered++;
+    g.log.snacksServed++;
+    Sfx.rustle(npc.pos, 2);
+    obj.scale.setScalar(1);
+    const plate = new THREE.Group();
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0xdfe3e6, metalness: 0.9, roughness: 0.3 }));
+    plate.add(p); obj.position.set(0, 0.02, 0); obj.rotation.set(0, 0, 0); plate.add(obj); plate.userData.snack = id;
+    if (npc.seat?.tablePos) npc.putOnTable(plate, npc.tableItems.length); else if (!npc.held) npc.setHeld(plate); else npc.putOnTable(plate, npc.tableItems.length);
+    if (this.complete(o)) {
+      const t = pick(THANKS); npc.say(t.ml, t.en, { toPlayer: true });
+      g.npcs.onServed(npc);
+    }
   }
 
   /** Extra helper used by NPCs to make the "same again" request mid-visit. */
