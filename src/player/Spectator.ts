@@ -119,6 +119,8 @@ export class Spectator {
     this.game.player.yaw = this.game.camera.rotation.y; this.game.player.pitch = 0;
   }
 
+  /** The person whose eyes you're looking through, if any. */
+  get watching() { return this.following; }
   get hint() {
     return this.following
       ? `Watching ${this.following.name} · Shift to leave`
