@@ -5,7 +5,7 @@
  * {home}/{homeTo} – remembered hometown.
  */
 export type Role = 'A' | 'B' | 'C';
-export type Act = 'laugh' | 'gesture' | 'nod' | 'lookP' | 'lookOther' | 'paperDown' | 'stand' | 'poster';
+export type Act = 'laugh' | 'gesture' | 'nod' | 'lookP' | 'lookOther' | 'paperDown' | 'stand' | 'poster' | 'photo' | 'groupPhoto';
 export interface ConvoCtx {
   day: number; hour: number; raining: boolean; cloud: number;
   flag: (k: string) => any; today: (k: string) => any;
@@ -296,7 +296,7 @@ export const CONVERSATIONS: ConvoDef[] = [
   { id: 'p_appu_rush', type: 'player', topic: 'appu', roles: { A: ['appu'] }, once: 'day', weight: 2, when: (c) => c.hour >= 16, steps: [
     { ask: 'A', ml: 'ചേട്ടാ, വൈകുന്നേരത്തെ തിരക്ക് തുടങ്ങാറായി. ഗ്ലാസ് കഴുകി വെക്കട്ടെ?', en: 'Chetta, the evening rush is coming. Shall I wash up the glasses now?', choices: [
       { ml: 'വെക്ക്. നല്ല ബുദ്ധി.', en: 'Go ahead. Good thinking.', reply: [L('A', 'ശരി!', 'Okay!', 0, 'nod')] },
-      { ml: 'ഇപ്പോ കുറച്ച് വിശ്രമിക്ക്.', en: 'Rest a bit for now.', reply: [L('A', 'ചേട്ടൻ നല്ല മുതലാളിയാ.', "You're a good boss, chetta.", 0, 'laugh')] },
+      { ml: 'ഇപ്പോ കുറച്ച് വിശ്രമിക്ക്.', en: 'Rest a bit for now.', reply: [L('A', 'ചേട്ടൻ നല്ല ആളാ. മുതലാളി ആയിരുന്നെങ്കിൽ സമ്മതിക്കില്ലായിരുന്നു.', "You're a good one, chetta. The muthalali would never allow it.", 0, 'laugh')] },
     ] },
   ] },
 
@@ -336,9 +336,53 @@ export const CONVERSATIONS: ConvoDef[] = [
     ] },
   ] },
   { id: 'p_busad_board', type: 'player', topic: 'busad', roles: { A: ['shaji', 'babu', 'leela', 'rajan'] }, once: 'ever', weight: 2, when: (c) => c.day >= 2, steps: [
-    { ask: 'A', ml: '{P}, ബസ് സ്റ്റോപ്പിലെ ആ ഡിസൈനറെ അറിയുമോ? നിന്റെ ബോർഡ് ചെയ്തത് അവനാണോ?', en: '{Pen}, know that designer from the bus-stop ad? Did he do your signboard?', choices: [
+    { ask: 'A', ml: '{P}, ബസ് സ്റ്റോപ്പിലെ ആ ഡിസൈനറെ അറിയുമോ? കടയുടെ ബോർഡ് ചെയ്തത് അവനാണോ?', en: "{Pen}, know that designer from the bus-stop ad? Did he do the shop's signboard?", choices: [
+      { ml: 'അത് നമ്മുടെ മുതലാളി തന്നെയാ.', en: "That's the muthalali himself.", reply: [L('A', 'ആഹാ! മുതലാളി ഡിസൈനറുമാണോ? അതാ ബോർഡിന് ഇത്ര ഭംഗി.', 'Aha! The owner designs too? No wonder the board looks so good.', 0, 'photo')] },
       { ml: 'അതെ, അവൻ തന്നെ.', en: "Yes, that's him.", reply: [L('A', 'അതാ ബോർഡിന് ഇത്ര ഭംഗി. എനിക്കും ഒന്ന് വേണം.', "That's why the board looks so good. I want one too.", 0, 'nod')] },
       { ml: 'അറിയില്ല, QR സ്കാൻ ചെയ്ത് നോക്ക്.', en: "Don't know. Scan the QR and see.", reply: [L('A', 'ശരി, പോകുമ്പോൾ നോക്കാം.', "Okay, I'll check on my way out.")] },
+    ] },
+  ] },
+
+  // ───────────── the two photos on the back wall ─────────────
+  { id: 'c_photo_founder', type: 'casual', topic: 'photos', roles: { A: OLDIES, B: '*' }, steps: [
+    L('A', 'ആ ഫോട്ടോയിലുള്ളതാ ഈ കടയുടെ മുതലാളി. കണ്ടിട്ടുണ്ടോ?', "That's the owner of this shop in the photo, the muthalali. Ever seen him?", 0, 'photo'),
+    L('B', 'ആ കൂളിംഗ് ഗ്ലാസ് വെച്ചവനോ? ഫോട്ടോയിൽ മാത്രമേ കണ്ടിട്ടുള്ളൂ.', 'The one in the sunglasses? Only ever seen him in that photo.'),
+    L('A', 'ഇപ്പോ തിരുവനന്തപുരത്താ താമസം. ഇടയ്ക്കേ ഇങ്ങോട്ട് വരൂ.', 'He lives in Thiruvananthapuram now. Hardly ever comes by.'),
+    L('A', '"ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് അവനാ. കടയുടെ പേരും അങ്ങനെ വന്നതാ. നടത്തിപ്പ് മുഴുവൻ ഇവന്റെ കയ്യിലും.', 'He was the first to say "oru chaya". That\'s how the shop got its name. This one here does all the running, though.', 0, 'nod'),
+  ] },
+  { id: 'c_photo_ad', type: 'casual', topic: 'photos', roles: { A: ['rajan', 'shaji', 'anu', 'rahul'], B: '*' }, steps: [
+    L('A', 'ആ ഫോട്ടോയിലുള്ളവനും ബസ് സ്റ്റോപ്പിലെ പരസ്യത്തിലുള്ളവനും ഒരാളാണോ?', 'Is the guy in that photo the same one as in the bus-stop ad?', 0, 'photo'),
+    L('B', 'കൂളിംഗ് ഗ്ലാസ് മാറ്റി കണ്ണട വെച്ചാൽ ഒരേ മുഖം തന്നെ.', 'Swap the sunglasses for specs and it\'s the same face.'),
+    L('A', 'അപ്പോ നമ്മുടെ മുതലാളി ഒരു ഡിസൈനറാണോ!', 'So our muthalali is a designer!', 0, 'laugh'),
+  ] },
+  { id: 'c_group_photo', type: 'casual', topic: 'photos', roles: { A: ['anu', 'rahul'], B: '*' }, steps: [
+    L('A', 'ആ പുതിയ ഫോട്ടോ കണ്ടോ? ബാംഗ്ലൂരിൽ നിന്നാ.', "Seen the new photo? It's from Bengaluru.", 0, 'groupPhoto'),
+    L('B', 'എല്ലാരും കൈ പൊക്കി നിൽക്കുന്നു. എന്താ പരിപാടി?', "Everyone's got their arms up. What's going on there?"),
+    L('A', 'മുതലാളി ബാംഗ്ലൂർ പോയപ്പോൾ എടുത്തതാ. ഡിസൈനർമാരുടെ ഒരു വലിയ പരിപാടി.', "The muthalali took it on a trip to Bengaluru. Some big designers' event.", 0, 'gesture'),
+    L('B', 'എന്തായാലും എല്ലാരും നല്ല സന്തോഷത്തിലാ.', 'Whatever it was, they all look so happy.'),
+  ] },
+  { id: 'c_group_old', type: 'casual', topic: 'photos', roles: { A: OLDIES, B: '*' }, steps: [
+    L('A', 'ആ പിള്ളേരുടെ ഫോട്ടോ കാണുമ്പോൾ എന്റെ കോളേജ് കാലം ഓർമ്മ വരുന്നു.', 'That photo of the youngsters reminds me of my college days.', 0, 'groupPhoto'),
+    L('B', 'നിങ്ങളുടെ കാലത്ത് ഇത്രയും കളർ ഉണ്ടായിരുന്നോ?', 'Was there this much colour in your day?', 0, 'laugh'),
+    L('A', 'എല്ലാം ബ്ലാക്ക് ആൻഡ് വൈറ്റ്. പക്ഷേ സന്തോഷം ഇതുതന്നെ.', 'All black and white. But the happiness was the same.', 0, 'nod'),
+  ] },
+  { id: 'c_appu_group', type: 'casual', topic: 'photos', roles: { A: ['appu'], B: ['anu', 'rahul'] }, steps: [
+    L('A', 'ഒരു ദിവസം ഞാനും ബാംഗ്ലൂർ പോകും, ആ ഫോട്ടോയിലെ പോലെ.', "One day I'm going to Bengaluru too, like in that photo.", 0, 'groupPhoto'),
+    L('B', 'ഡിസൈൻ പഠിക്കാനോ?', 'To study design?'),
+    L('A', 'ആദ്യം ചായ ഉണ്ടാക്കാൻ പഠിക്ക് എന്നാ ചേട്ടൻ പറയുന്നത്.', 'The boss says I should learn to make tea first.', 0, 'laugh'),
+  ] },
+  { id: 'p_photo_look', type: 'player', topic: 'photos', roles: { A: ['vasu', 'leela', 'mathai', 'shaji'] }, once: 'ever', weight: 3, steps: [
+    { ask: 'A', ml: '{P}, നിന്റെ മുതലാളി എപ്പോഴാ ഇങ്ങോട്ട് വരുന്നത്? ഫോട്ടോയിൽ മാത്രമേ കാണാറുള്ളൂ.', en: '{Pen}, when does your muthalali ever come by? We only see him in that photo.', choices: [
+      { ml: 'അദ്ദേഹം തിരുവനന്തപുരത്ത് തിരക്കിലാ.', en: "He's busy in Thiruvananthapuram.", reply: [L('A', 'തലസ്ഥാനത്തെ വലിയ ആളായി. കട നിന്റെ കയ്യിൽ ഭദ്രം.', "A big man in the capital now. The shop's safe in your hands.", 0, 'photo')] },
+      { ml: 'കണക്ക് നോക്കാൻ മാത്രം വരും.', en: 'Only when the accounts need checking.', fav: { A: 1 }, reply: [L('A', 'എല്ലാ മുതലാളിമാരും അങ്ങനെയാ.', 'All owners are like that.', 0, 'laugh')] },
+      { ml: 'ചുമരിൽ നിന്ന് എല്ലാം കാണുന്നുണ്ട്.', en: "He's watching everything from the wall.", reply: [L('A', 'എന്നാൽ ചായ നന്നായി അടിച്ചോ!', 'Then pour that tea properly!', 0, 'laugh')] },
+    ] },
+  ] },
+  { id: 'p_group_photo', type: 'player', topic: 'photos', roles: { A: ['leela', 'vasu', 'anu', 'rahul'] }, once: 'ever', weight: 3, steps: [
+    { ask: 'A', ml: '{P}, ആ ബാംഗ്ലൂർ ഫോട്ടോയിൽ നിന്റെ മുതലാളിയുമുണ്ടോ?', en: '{Pen}, is your muthalali in that Bengaluru photo?', choices: [
+      { ml: 'ഉണ്ട്, കണ്ടുപിടിക്ക്!', en: 'He is. Find him!', reply: [L('A', 'ആ നടുക്ക് ഇരിക്കുന്നത്...? ഹഹ, എനിക്കറിയില്ല.', 'The one in the middle...? Haha, no idea.', 0, 'groupPhoto')] },
+      { ml: 'ബാംഗ്ലൂർ പോയപ്പോഴുള്ള ഓർമ്മയാ.', en: "It's from his trip to Bengaluru.", reply: [L('A', 'നല്ല ഓർമ്മ. എല്ലാവരുടെയും മുഖത്ത് ചിരി.', "A lovely one. Everyone's smiling.", 0, 'groupPhoto')] },
+      { ml: 'അത് കടയുടെ ഐശ്വര്യം.', en: 'It brings the shop luck.', reply: [L('A', 'അഞ്ഞൂറാനും ഈ പിള്ളേരും, നല്ല കൂട്ട്!', 'Anjooran and these kids, quite the company!', 0, 'laugh')] },
     ] },
   ] },
 
