@@ -105,15 +105,17 @@ export class MoneySystem {
     this.waiting.get(npc)?.();
   }
 
-  collect(pile: Pile) {
+  collect(pile: Pile, by?: NPC) {
     const g = this.game;
+    if (!this.piles.includes(pile)) return; // someone already picked it up
     g.interact.unregister(pile.id);
     pile.obj.parent?.remove(pile.obj);
     this.piles = this.piles.filter((p) => p !== pile);
     g.log.takings += pile.amount - pile.change;
     Sfx.coin(g.shop.cashTin.position);
     if (pile.change) {
-      g.playerSay(`ബാക്കി ${pile.change}.`, `Here's ₹${pile.change} change.`);
+      if (by) by.say(`ബാക്കി ${pile.change}.`, `Here's ₹${pile.change} change.`, { toPlayer: true });
+      else g.playerSay(`ബാക്കി ${pile.change}.`, `Here's ₹${pile.change} change.`);
       later(() => Sfx.coin(pile.npc.pos.clone().add(new THREE.Vector3(0, 1, 0))), 500);
     }
     pile.onCollected?.();
