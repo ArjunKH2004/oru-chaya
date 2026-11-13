@@ -12,6 +12,6 @@ html = html.replace(js[0], '').replace(css[0], `<style>${cssSrc}</style>`);
 const head = html.match(/<head>([\s\S]*)<\/head>/)[1].replace(/<meta charset[^>]*>\s*/, '').replace(/<meta name="viewport"[^>]*>\s*/, '');
 const body = html.match(/<body>([\s\S]*)<\/body>/)[1];
 writeFileSync(`${OUT}/index.html`, `${head.trim()}\n${body.trim()}\n<script type="module">${jsSrc}</script>\n`);
-for (const d of ['models', 'textures', 'fonts', 'stations', 'sfx', 'sign', 'photo', 'postcard', 'posters']) if (existsSync(`public/assets/${d}`)) cpSync(`public/assets/${d}`, `${OUT}/assets/${d}`, { recursive: true });
+for (const d of ['models', 'textures', 'fonts', 'stations', 'sfx', 'sign', 'photo', 'postcard', 'posters', 'sachets']) if (existsSync(`public/assets/${d}`)) cpSync(`public/assets/${d}`, `${OUT}/assets/${d}`, { recursive: true });
 const count = (p) => readdirSync(p, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(`${p}/${e.name}`) : 1), 0);
 console.log('hosted/ files:', count(OUT));
