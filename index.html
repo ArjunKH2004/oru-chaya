@@ -49,19 +49,35 @@
   </div>
 
   <div id="loading" class="screen show">
-    <div class="paper">
-      <h1 class="ml-title">ഒരു ചായ</h1>
-      <p class="tag">A little tea shop in Kerala.</p>
-      <div class="steam"><span></span><span></span><span></span></div>
-      <div class="bar"><div id="loadbar"></div></div>
-      <p id="loadtext" class="small">കെറ്റിൽ ചൂടാവുന്നു…</p>
+    <div class="ld-slides" aria-hidden="true">
+      <div class="ld-slide on" style="background-image:url(assets/loading/1.jpg)"></div>
+      <div class="ld-slide" style="background-image:url(assets/loading/2.jpg)"></div>
+      <div class="ld-slide" style="background-image:url(assets/loading/3.jpg)"></div>
+      <div class="ld-slide" style="background-image:url(assets/loading/4.jpg)"></div>
+    </div>
+    <div class="ld-shade"></div>
+    <div class="brand-logo ld-logo" role="img" aria-label="ഒരു ചായ · Oru Chaya — A chayakkada social simulation"></div>
+    <div class="ld-bottom">
+      <p id="loadtext">കെറ്റിൽ ചൂടാവുന്നു… (warming the kettle)</p>
+      <div class="ld-bar"><div id="loadbar"><span class="ld-glass" aria-hidden="true"><svg viewBox="0 0 20 24" width="16" height="19"><path d="M3 3h14l-2 18H5z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.3 9h11.4l-1.3 11H5.6z" fill="#c9945a"/><path d="M4.3 9h11.4l-.3 2.4H4.6z" fill="#f0dcc0"/></svg></span></div></div>
+      <div class="ld-meta"><span>Loading the chaayakada · കട തുറക്കുന്നു</span><b id="loadpct">0%</b></div>
     </div>
   </div>
+  <script>
+    // the loading photos: a slow zoom on each, cross-fading every few seconds (stops once the menu is up)
+    (function () {
+      var s = document.querySelectorAll('#loading .ld-slide'), i = 0;
+      var t = setInterval(function () {
+        var l = document.getElementById('loading');
+        if (!l || !l.classList.contains('show')) { clearInterval(t); return; }
+        s[i].classList.remove('on'); i = (i + 1) % s.length; s[i].classList.add('on');
+      }, 3600);
+    })();
+  </script>
 
   <div id="menu" class="screen">
     <div class="paper">
-      <h1 class="ml-title">ഒരു ചായ</h1>
-      <p class="tag">A little tea shop in Kerala.</p>
+      <div class="brand-logo menu-logo" role="img" aria-label="ഒരു ചായ · Oru Chaya — A chayakkada social simulation"></div>
       <div id="menuday" class="small"></div>
       <div class="modes" role="radiogroup" aria-label="Game mode">
         <button class="mode" role="radio" data-mode="shopkeeper"><b>🧑‍🍳 Shopkeeper</b><span>Run the chaayakada yourself: pour tea, serve, chat.</span></button>
@@ -186,7 +202,7 @@
         <div class="stamp"><span>ചായ</span><small>₹12</small></div>
       </div>
       <div class="pc-right">
-        <h1 class="ml-title">ഒരു ചായ</h1>
+        <div class="brand-logo pc-logo" role="img" aria-label="ഒരു ചായ · Oru Chaya — A chayakkada social simulation"></div>
         <div id="pcday" class="day"></div>
         <ul id="pclist"></ul>
         <p id="pcmoment" class="moment"></p>
