@@ -35,6 +35,18 @@ export class TeaSystem {
     game.steam.addEmitter(() => (game.shop.flames[1].visible ? game.shop.milkPan.position.clone().add(V(0, 0.12, 0)) : null), 1.2, 0.12);
   }
 
+  /** The helper takes a clean glass off the tray (null if there are none). */
+  takeClean(): boolean { if (this.clean <= 0) return false; this.clean--; this.layoutTray(); return true; }
+  /** The helper picks up a used glass from a table: it leaves the world and counts as one to wash. */
+  pickDirty(id: string): boolean {
+    const d = this.dirtyOnTables.find((x) => x.id === id); if (!d) return false;
+    this.game.interact.unregister(id);
+    this.dirtyOnTables = this.dirtyOnTables.filter((x) => x.id !== id);
+    d.obj.parent?.remove(d.obj);
+    return true;
+  }
+  /** The helper washed some glasses at the basin. */
+  washed(n: number) { this.clean += n; this.layoutTray(); this.game.log.glassesWashed += n; }
   /** An unused clean glass goes back on the tray. */
   returnClean() { this.clean++; this.layoutTray(); }
   private layoutTray() {
