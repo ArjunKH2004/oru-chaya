@@ -185,13 +185,15 @@ export class AutoKeeper {
     const until = performance.now() + maxSecs * 1000;
     this.steps.push(() => pred() || performance.now() > until);
   }
-  /** Behind the counter ⇄ the shop floor goes round the counter's end. */
-  private route(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3[] {
-    const behind = (p: THREE.Vector3) => p.z < -1.5 && p.x < 4.0;
-    const a = behind(from), b = behind(to);
-    if (a && b) return [to.clone()];
-    if (a && !b) return [GAP_IN.clone(), GAP_OUT.clone(), ...pathBetween(GAP_OUT, to)];
-    if (!a && b) return [...pathBetween(from, GAP_OUT), GAP_IN.clone(), to.clone()];
-    return pathBetween(from, to);
-  }
+  private route(from: THREE.Vector3, to: THREE.Vector3) { return shopRoute(from, to); }
+}
+
+/** Behind the counter ⇄ the shop floor goes round the counter's end. */
+export function shopRoute(from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3[] {
+  const behind = (p: THREE.Vector3) => p.z < -1.5 && p.x < 4.0;
+  const a = behind(from), b = behind(to);
+  if (a && b) return [to.clone()];
+  if (a && !b) return [GAP_IN.clone(), GAP_OUT.clone(), ...pathBetween(GAP_OUT, to)];
+  if (!a && b) return [...pathBetween(from, GAP_OUT), GAP_IN.clone(), to.clone()];
+  return pathBetween(from, to);
 }
