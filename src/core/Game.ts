@@ -10,6 +10,7 @@ import { GamepadInput } from './Gamepad';
 import { Spectator } from '../player/Spectator';
 import { NameTags } from '../ui/NameTags';
 import { Helper, HIRE_COST, DAILY_WAGE } from '../gameplay/Helper';
+import { HelperPanel } from '../ui/HelperPanel';
 import { events } from './Events';
 import { UI } from '../ui/UI';
 import { OrderPanel } from '../ui/OrderPanel';
@@ -81,6 +82,7 @@ export class Game {
   spectator!: Spectator;
   tags!: NameTags;
   helper!: Helper;
+  helperPanel!: HelperPanel;
   radio!: Radio;
   ambient = new AmbientAudio();
   running = false;
@@ -133,7 +135,12 @@ export class Game {
     this.spectator = new Spectator(this);
     this.tags = new NameTags(this);
     this.helper = new Helper(this);
+    this.helperPanel = new HelperPanel(this);
     if (this.helper.hired) this.helper.arrive();
+    // talk to Appu: his checklist
+    this.interact.register({ id: 'appu', objects: [this.helper.body.model.root], range: 2.8,
+      prompt: () => (this.helper.working ? "Appu's jobs · അപ്പുവിന്റെ പണികൾ" : null),
+      interact: () => this.helperPanel.openTasks() });
     this.setupCashTin();
     this.npcs = new NPCManager(this);
     this.convo = new ConversationSystem(this);
@@ -365,9 +372,12 @@ export class Game {
         Sfx.coin(this.shop.cashTin.position);
         const opts: { ml: string; en: string; cb: () => void }[] = [];
         if (!this.helper.hired) {
-          if (savings() >= HIRE_COST) opts.push({ ml: `ഒരു സഹായിയെ നിർത്താം (₹${HIRE_COST}, ദിവസം ₹${DAILY_WAGE})`, en: `Hire a helper (₹${HIRE_COST} now, then ₹${DAILY_WAGE} a day)`, cb: () => this.helper.hire() });
+          if (savings() >= HIRE_COST) opts.push({ ml: `ഒരു സഹായിയെ നിർത്താം (₹${HIRE_COST}, പിന്നെ ദിവസക്കൂലി)`, en: `Hire a helper (₹${HIRE_COST} now, then a daily wage you choose)`, cb: () => this.helper.hire() });
           else { this.ui.note(`You need ₹${HIRE_COST} in savings to hire a helper (you have ₹${savings()}). Today's takings go into savings when you close up.`, `സഹായിയെ നിർത്താൻ ₹${HIRE_COST} വേണം.`, 5); return; }
-        } else opts.push({ ml: 'അപ്പുവിനെ പറഞ്ഞുവിടാം', en: `Let Appu go (saves ₹${DAILY_WAGE} a day)`, cb: () => this.helper.fire() });
+        } else {
+          opts.push({ ml: 'അപ്പുവിന്റെ പണികൾ', en: "Appu's jobs (checklist)", cb: () => this.helperPanel.openTasks() });
+          opts.push({ ml: 'അപ്പുവിനെ പറഞ്ഞുവിടാം', en: 'Let Appu go', cb: () => this.helper.fire() });
+        }
         opts.push({ ml: 'വേണ്ട', en: 'Never mind', cb: () => {} });
         this.ui.offer({ id: 'cashtin', title: { ml: `പെട്ടി · സമ്പാദ്യം ₹${savings()}`, en: `Cash tin · savings ₹${savings()}` }, options: opts, timeout: 12, priority: 8 });
       },
@@ -448,8 +458,12 @@ export class Game {
     const s = this.save.data;
     s.savings = (s.savings ?? 0) + this.log.takings;
     if (s.helper?.hired) {
-      if (s.savings >= DAILY_WAGE) { s.savings -= DAILY_WAGE; this.log.wagePaid = DAILY_WAGE; }
-      else { s.helper = null; this.log.helperQuit = true; } // couldn't pay him: he's gone tomorrow
+      if (s.helper.paidDay === s.day) { s.savings -= s.helper.lastWage ?? 0; this.log.wagePaid = s.helper.lastWage ?? 0; } // what you handed him at closing
+      else if (s.helper.since !== s.day || this.helper.served + this.helper.washedToday > 0) { // he never got to ask (e.g. wasn't in): the usual rate
+        if (s.savings >= DAILY_WAGE) { s.savings -= DAILY_WAGE; this.log.wagePaid = DAILY_WAGE; }
+        else s.helper.quitting = true;
+      }
+      if (s.helper.quitting) { s.helper = null; this.log.helperQuit = true; } // unhappy or unpaid: he won't be back
     }
     this.log.helperServed = this.helper.served; this.log.helperWashed = this.helper.washedToday;
     Resume.clear();
