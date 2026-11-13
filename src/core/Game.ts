@@ -8,6 +8,7 @@ import { Save } from './Save';
 import { Resume } from './Resume';
 import { GamepadInput } from './Gamepad';
 import { Spectator } from '../player/Spectator';
+import { NameTags } from '../ui/NameTags';
 import { events } from './Events';
 import { UI } from '../ui/UI';
 import { OrderPanel } from '../ui/OrderPanel';
@@ -77,6 +78,7 @@ export class Game {
   tutorial!: Tutorial;
   pad!: GamepadInput;
   spectator!: Spectator;
+  tags!: NameTags;
   radio!: Radio;
   ambient = new AmbientAudio();
   running = false;
@@ -127,6 +129,7 @@ export class Game {
     this.tutorial = new Tutorial(this);
     this.pad = new GamepadInput(this);
     this.spectator = new Spectator(this);
+    this.tags = new NameTags(this);
     this.npcs = new NPCManager(this);
     this.convo = new ConversationSystem(this);
     this.orderPanel = new OrderPanel(this);
@@ -263,7 +266,7 @@ export class Game {
     const fov = Save.settings.fov / this.zoomK;
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this.player.lookScale = 1 / this.zoomK;
-    this.hands.group.visible = this.zoomK < 1.3; // the held glass would fill the screen when zoomed
+    this.hands.group.visible = this.zoomK < 1.3 && !this.spectator.active; // hidden when zoomed (it would fill the screen) and while spectating
     if (this.spectator.active) { this.spectatorFrame(dt); return; }
     // player
     if (!this.routine.readingPaper) this.player.update(dt, this.weather.wetness);
@@ -318,6 +321,7 @@ export class Game {
     this.ui.update(dt);
     this.orderPanel.update(dt);
     this.community.update(dt);
+    this.tags.update();
     this.tutorial.update(dt);
     // radio dial & glow
     const r = this.shop.radio;
