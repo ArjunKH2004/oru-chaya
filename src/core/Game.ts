@@ -367,7 +367,7 @@ export class Game {
   private setupCashTin() {
     const savings = () => this.save.data.savings ?? 0;
     this.interact.override('cashtin', {
-      prompt: () => `Cash tin · ₹${this.log.takings} today · savings ₹${savings()}${this.helper.hired ? ' · Appu works here' : ''}`,
+      prompt: () => `Cash tin · ₹${this.log.takings} today · savings ₹${savings()}${this.helper.hired ? ' · Appu works here' : this.save.day >= 2 ? ' · hire a helper' : ''}`,
       interact: () => {
         Sfx.coin(this.shop.cashTin.position);
         const opts: { ml: string; en: string; cb: () => void }[] = [];
