@@ -68,6 +68,7 @@ export class NameTags {
     const keeper = spec?.active ? spec.keeper.body : null;
     const people: NPC[] = [...g.npcs.npcs, ...g.npcs.extras];
     if (keeper) people.push(keeper);
+    if (g.helper?.here) people.push(g.helper.body);
     const cam = g.camera.position;
     const watching = spec?.watching ?? null;
     for (const n of people) {
