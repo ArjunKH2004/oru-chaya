@@ -436,7 +436,9 @@ export class Game {
     cam.position.set(7.5, 1.7, 15.5); cam.lookAt(-0.5, 1.6, 2);
     this.lighting.update(this.time.hour, this.weather.cloud, this.weather.rain, cam.position, 0);
     const r = this.sm.renderer; const size = new THREE.Vector2(); r.getSize(size);
+    const tagsWere = this.tags.group.visible; this.tags.group.visible = false; // no name tags on the postcard
     r.setSize(1200, 900, false); r.render(this.scene, cam);
+    this.tags.group.visible = tagsWere;
     let img = '';
     try { img = r.domElement.toDataURL('image/jpeg', 0.85); } catch { img = ''; }
     r.setSize(size.x, size.y, false); this.sm.resize();
