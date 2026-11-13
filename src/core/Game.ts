@@ -326,7 +326,7 @@ export class Game {
     this.ui.update(dt);
     this.orderPanel.update(dt);
     this.community.update(dt);
-    if (!this.spectator.active) this.helper.update(dt);
+    this.helper.update(dt); // Appu works in both modes (in Spectator alongside the computer shopkeeper)
     this.tags.update();
     this.tutorial.update(dt);
     // radio dial & glow
