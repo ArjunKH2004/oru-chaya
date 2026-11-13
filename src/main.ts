@@ -57,6 +57,7 @@ async function boot() {
     const first = !game.running;
     if (first && saved) Resume.apply(game, saved);
     if (first) game.start();
+    if (first) setTimeout(() => game.helperPanel.maybeOffer(), 1500); // Day 2 morning: would you like a helper?
     game.spectator.set(Save.settings.gameMode === 'spectator', first); // the mode picked on the main menu
     if (first && saved) { Resume.afterStart(game, saved); game.ui.note('Picked up where you left off.', 'നിർത്തിയിടത്തുനിന്ന് തുടരുന്നു.', 3); saved = null; }
     resume();
