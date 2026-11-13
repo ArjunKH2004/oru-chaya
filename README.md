@@ -95,6 +95,15 @@ Up to 10 customers are in and around the shop at once. When it's packed, regular
 come by a little later; anyone waiting (for the shutter, out of the rain, or for a
 free spot at the counter) gets their own place to stand.
 
+## Savings and a helper
+
+Each day's takings go into the shop's **savings** (shown on the cash tin), carried from day to
+day. Once you have ₹300 saved, press **E** on the cash tin to **hire Appu**. He then works beside
+you, pouring and serving teas and water, collecting and washing used glasses, and restocking the
+snack cabinet, while you take orders, hand out snacks, chat and handle the money. His wage, ₹100 a
+day, is paid from savings when you close up (if there isn't enough, he leaves). Let him go from
+the cash tin any time. The postcard shows what he did and what's left in savings.
+
 ## Spectator mode
 
 Like Minecraft's game modes, you pick one on the main menu before you play:
