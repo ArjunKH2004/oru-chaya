@@ -42,8 +42,8 @@ async function boot() {
   await new Promise((r) => setTimeout(r, 30));
   game.build();
   menus.progress(1, 'തയ്യാർ.');
-  // render a still frame behind the menu
-  game.sm.render();
+  // the village slowly turning behind the menu (stops when the day starts)
+  game.menuPanorama();
   menus.setDay(Save.day);
   // an unfinished day from last time?
   let saved = Resume.peek();
