@@ -30,6 +30,7 @@ async function loadFonts() {
 }
 
 async function boot() {
+  const bootT = performance.now();
   Save.load();
   const menus = new Menus();
   menus.show('loading');
@@ -48,6 +49,10 @@ async function boot() {
   // an unfinished day from last time?
   let saved = Resume.peek();
   if (saved) menus.setContinue(`Day ${saved.day} · ${game.time.format(saved.minutes)} · left off here`, () => { Resume.clear(); location.reload(); });
+  // let the loading photos breathe a moment (at least one cross-fade), then fade into the menu
+  const wait = 4200 - (performance.now() - bootT); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  const ld = document.getElementById('loading'); ld?.classList.add('leaving'); await new Promise((r) => setTimeout(r, 600));
+  ld?.classList.remove('leaving');
   menus.show('menu');
 
   const resume = () => { menus.show(null); game.paused = false; audio.resume(); game.input.enabled = true; game.input.lock(); };
