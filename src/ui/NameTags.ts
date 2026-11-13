@@ -15,7 +15,7 @@ interface Tag { sprite: THREE.Sprite; mat: THREE.SpriteMaterial; text: string; g
 
 export class NameTags {
   private tags = new Map<NPC, Tag>();
-  private group = new THREE.Group();
+  group = new THREE.Group();
   private tmp = new THREE.Vector3();
 
   constructor(private game: Game) {
