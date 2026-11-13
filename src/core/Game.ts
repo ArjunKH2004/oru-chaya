@@ -234,6 +234,23 @@ export class Game {
     this.ui.note(`📻 ${this.radio.station.name}`, `📻 ${this.radio.station.nameMl}`, 2);
   }
 
+  /** Behind the main menu (like Minecraft's title screen): the camera stands on the road and slowly turns, showing the village. */
+  menuPanorama() {
+    const cam = this.camera, at = new THREE.Vector3(0.6, 2.1, 10.2);
+    let t0 = -1; // the clock starts once the first frame is up (shader compiling can take a moment)
+    const frame = () => {
+      if (this.running) return;
+      requestAnimationFrame(frame);
+      const now = performance.now(); if (t0 < 0) t0 = now;
+      const t = (now - t0) / 1000;
+      cam.position.copy(at);
+      cam.rotation.set(-0.06 + Math.sin(t * 0.09) * 0.03, -0.25 + t * 0.045, 0, 'YXZ'); // starts on the shop; a full turn every ~2 min 20 s
+      this.lighting.update(this.time.hour, this.weather.cloud, this.weather.rain, cam.position, 0);
+      this.sm.render();
+    };
+    frame();
+  }
+
   start() {
     audio.init(); audio.resume();
     void loadSamples(['shutter-open', 'shutter-close']);
