@@ -1,7 +1,8 @@
-	/** Inspectable details: small stories, never fully explained. */
+/** Inspectable details: small stories, never fully explained. */
 export const STORIES: Record<string, { ml: string; en: string }> = {
   calendar: { ml: 'മാർച്ച് 2019. ആരും മാറ്റിയിട്ടില്ല. 14-ാം തീയതി ചുവന്ന മഷിയിൽ വട്ടമിട്ടിട്ടുണ്ട്.', en: 'March 2019. Nobody has turned the page since. The 14th is circled in red ink.' },
-  photo: { ml: 'മുതലാളി. "ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് ഇദ്ദേഹമാണ്. മരിച്ചിട്ടില്ല, വെറുതെ ഫോട്ടോ വെച്ചതാണ്.', en: 'The owner. He was the first to say "oru chaya." Not dead, just a photo on the wall.' },
+  photo: { ml: 'സ്ഥാപകൻ. "ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് ഇദ്ദേഹമാണ്.', en: 'The founder. He was the first to say "oru chaya."' },
+  bengaluru: { ml: 'ബാംഗ്ലൂരിൽ നിന്നൊരു ചെറിയ ഓർമ്മ. കുറേ ഡിസൈനർമാർ, ഒരുപാട് ഓർമ്മകൾ.', en: 'A little memory from Bengaluru. A bunch of designers, and a whole lot of memories.' },
   credit: { ml: 'പറ്റ് ബുക്ക്. ചില പേരുകൾ വെട്ടിയിട്ടുണ്ട്. ചിലത് ഒരിക്കലും വെട്ടില്ല.', en: 'The credit list. Some names are crossed out. Some never will be.' },
   notice: { ml: '"കടം ഇല്ല." തൊട്ടടുത്ത് പറ്റ് ബുക്ക്.', en: '"No credit." Right next to the credit list.' },
   brokenclock: { ml: 'നിന്നുപോയ ഒരു ക്ലോക്ക്. 4:20. ആരും നന്നാക്കിയില്ല, ആരും എടുത്തുമാറ്റിയുമില്ല.', en: 'A stopped clock. 4:20. Nobody fixed it, and nobody took it down.' },
