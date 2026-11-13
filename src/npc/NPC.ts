@@ -12,6 +12,8 @@ import { Save } from '../core/Save';
 
 export type NPCState = 'outside' | 'arriving' | 'toCounter' | 'ordering' | 'toSeat' | 'waiting' | 'consuming' | 'lingering' | 'toPay' | 'paying' | 'leaving' | 'gone' | 'sheltering' | 'waitingShutter' | 'passing';
 
+const _qHand = new THREE.Quaternion(), _qUp = new THREE.Quaternion(), _qTilt = new THREE.Quaternion(), _xAxis = new THREE.Vector3(1, 0, 0);
+
 /** A person in the world: body, movement along paths, speech, held items. */
 export class NPC {
   model: CharacterModel;
@@ -181,5 +183,15 @@ export class NPC {
     } else m.lookYaw = Math.sin(this.stateT * 0.23 + this.pos.x) * 0.35;
     if (this.busyTalking <= 0 && m.heat > 0) m.heat = Math.max(0, m.heat - dt * 0.5);
     m.update(dt, speed);
+    // a held glass stays upright whatever the arm is doing (tipping a little towards the mouth on a sip)
+    if (this.held && this.held.parent === m.rightHand) {
+      m.root.updateWorldMatrix(true, true);
+      m.rightHand.getWorldQuaternion(_qHand).invert();
+      m.root.getWorldQuaternion(_qUp);
+      const lift = -(m.arms[1].elbow.rotation.x + m.arms[1].shoulder.rotation.x); // ~1.6 holding, ~3 sipping
+      const tilt = Math.min(0.7, Math.max(0, (lift - 2.2) * 0.9));
+      if (tilt > 0) _qUp.multiply(_qTilt.setFromAxisAngle(_xAxis, -tilt));
+      this.held.quaternion.copy(_qHand).multiply(_qUp);
+    }
   }
 }
