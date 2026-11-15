@@ -320,3 +320,44 @@ body.spectating #choices { display: none !important; }
 .hp-offer .hp-work { font-size: 13.5px; }
 @media (max-width: 560px) { .hp-offer { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .hp-cols { grid-template-columns: 1fr; } }
+
+/* ── sticker close-up: a 3D holographic card over the blurred, paused shop ── */
+.sv-screen { position: fixed; inset: 0; z-index: 26; display: none; background: radial-gradient(ellipse at 50% 45%, rgba(20,14,8,.25), rgba(8,6,4,.72)); backdrop-filter: blur(9px) saturate(1.1); -webkit-backdrop-filter: blur(9px) saturate(1.1); color: #f6e7c4; font-family: Manjari, sans-serif; user-select: none; touch-action: none; }
+.sv-screen.show { display: block; animation: svIn .25s ease-out; }
+@keyframes svIn { from { opacity: 0; } }
+.sv-top { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center; }
+.sv-count { font-size: 14px; letter-spacing: .5px; opacity: .8; }
+.sv-screen button { font-family: inherit; cursor: pointer; display: inline-block; width: auto; margin: 0; }
+.sv-screen .sv-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(246,231,196,.35); background: rgba(0,0,0,.35); color: #f6e7c4; font-size: 16px; }
+.sv-screen .sv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(246,231,196,.35); background: rgba(0,0,0,.35); color: #f6e7c4; font-size: 34px; line-height: 1; padding-bottom: 6px; }
+.sv-nav:hover, .sv-x:hover { background: rgba(138,47,34,.85); }
+.sv-prev { left: clamp(10px, 4vw, 60px); } .sv-next { right: clamp(10px, 4vw, 60px); }
+.sv-nav[hidden] { display: none; }
+.sv-screen button:focus-visible { outline: 3px solid #f3b13a; outline-offset: 3px; }
+.sv-stage { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); perspective: 1100px; cursor: grab; padding: 30px; }
+.sv-stage.grab { cursor: grabbing; }
+.sv-card { position: relative; transform-style: preserve-3d; will-change: transform; }
+.sv-card.in-r { animation: svSlideR .35s ease-out; } .sv-card.in-l { animation: svSlideL .35s ease-out; }
+@keyframes svSlideR { from { opacity: 0; translate: 60px 0; } } @keyframes svSlideL { from { opacity: 0; translate: -60px 0; } }
+.sv-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sv-front img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
+/* foil, sparkle and glare are all cut to the sticker's own shape */
+.sv-holo, .sv-sparkle, .sv-glare { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+.sv-holo { mix-blend-mode: color-dodge; opacity: calc(var(--holo, .5) * .85); filter: hue-rotate(var(--hue, 0deg)) saturate(1.4);
+  background: repeating-linear-gradient(115deg, #ff3b7f 0%, #ffb340 7%, #f8ff5a 14%, #4dffb0 21%, #36c8ff 28%, #8a5bff 35%, #ff3b7f 42%);
+  background-size: 260% 260%; background-position: var(--mx, 50%) var(--my, 50%); }
+.sv-sparkle { mix-blend-mode: overlay; opacity: calc(var(--holo, .5) * .9);
+  background: radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px), radial-gradient(circle at 70% 60%, #fff 0 1px, transparent 2px), radial-gradient(circle at 45% 80%, #fff 0 1.2px, transparent 2.4px);
+  background-size: 37px 41px, 53px 47px, 61px 59px; background-position: calc(var(--mx, 50%) * .6) calc(var(--my, 50%) * .6); }
+.sv-glare { mix-blend-mode: soft-light; background: radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 22%, rgba(0,0,0,.35) 90%); }
+/* the paper back, same die-cut shape */
+.sv-back { transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
+.sv-paper { position: absolute; inset: 0; background: linear-gradient(135deg, #f4f1ea, #d9d4c8); -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
+.sv-back span { position: relative; color: rgba(60,45,30,.6); font-size: 14px; letter-spacing: .5px; }
+.sv-info { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 3px #000; }
+.sv-name { font-size: 22px; } .sv-when { font-size: 14px; opacity: .75; }
+.sv-bottom { position: absolute; left: 20px; right: 20px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sv-hint { font-size: 13px; opacity: .7; }
+.sv-screen .sv-add { padding: 9px 16px 7px; border-radius: 999px; border: 1px solid rgba(246,231,196,.4); background: rgba(138,47,34,.9); color: #fff; font-size: 14.5px; }
+@media (prefers-reduced-motion: reduce) { .sv-card.in-r, .sv-card.in-l { animation: none; } }
