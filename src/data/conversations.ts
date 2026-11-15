@@ -319,7 +319,7 @@ export const CONVERSATIONS: ConvoDef[] = [
   ] },
   { id: 'c_busad', type: 'casual', topic: 'busad', roles: { A: '*', B: ['vasu', 'kunjappan', 'mathai', 'sreedharan', 'shaji', 'babu', 'leela', 'rajan'] }, when: (c) => c.hour > 8, steps: [
     L('A', 'ബസ് സ്റ്റോപ്പിലെ ആ നീല പരസ്യം കണ്ടോ? QR ഒക്കെയുള്ളത്.', 'Seen that blue ad at the bus stop? The one with the QR code.'),
-    L('B', 'ഡിസൈൻ ചെയ്യുന്ന ആ കണ്ണടക്കാരന്റെയല്ലേ? ഞാൻ സ്കാൻ ചെയ്തു.', "The designer with the specs? I scanned it."),
+    L('B', 'നമ്മുടെ മുതലാളി അർജുന്റെയല്ലേ? ഡിസൈനർ ആണത്രേ. ഞാൻ സ്കാൻ ചെയ്തു.', "Arjun's? The muthalali? He's a designer, apparently. I scanned it."),
     L('A', 'ലോഗോ, പോസ്റ്റർ, ബോർഡ്, എല്ലാം ചെയ്യുമെന്നാ കേട്ടത്.', 'Heard he does logos, posters, boards, everything.'),
     L('B', 'എന്റെ മോളുടെ കല്യാണക്കുറി അവനെക്കൊണ്ട് ചെയ്യിക്കണം.', "I should get him to do my daughter's wedding card.", 0, 'nod'),
   ] },
@@ -344,13 +344,13 @@ export const CONVERSATIONS: ConvoDef[] = [
   ] },
 
   // ───────────── the two photos on the back wall ─────────────
-  { id: 'c_photo_founder', type: 'casual', topic: 'photos', roles: { A: OLDIES, B: '*' }, steps: [
+  { id: 'c_photo_founder', type: 'casual', topic: 'photos', roles: { A: OLDIES, B: '*' }, when: (c) => !c.present('arjun'), steps: [
     L('A', 'ആ ഫോട്ടോയിലുള്ളതാ ഈ കടയുടെ മുതലാളി. കണ്ടിട്ടുണ്ടോ?', "That's the owner of this shop in the photo, the muthalali. Ever seen him?", 0, 'photo'),
     L('B', 'ആ കൂളിംഗ് ഗ്ലാസ് വെച്ചവനോ? ഫോട്ടോയിൽ മാത്രമേ കണ്ടിട്ടുള്ളൂ.', 'The one in the sunglasses? Only ever seen him in that photo.'),
     L('A', 'ഇപ്പോ തിരുവനന്തപുരത്താ താമസം. ഇടയ്ക്കേ ഇങ്ങോട്ട് വരൂ.', 'He lives in Thiruvananthapuram now. Hardly ever comes by.'),
     L('A', '"ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് അവനാ. കടയുടെ പേരും അങ്ങനെ വന്നതാ. നടത്തിപ്പ് മുഴുവൻ ഇവന്റെ കയ്യിലും.', 'He was the first to say "oru chaya". That\'s how the shop got its name. This one here does all the running, though.', 0, 'nod'),
   ] },
-  { id: 'c_photo_ad', type: 'casual', topic: 'photos', roles: { A: ['rajan', 'shaji', 'anu', 'rahul'], B: '*' }, steps: [
+  { id: 'c_photo_ad', type: 'casual', topic: 'photos', roles: { A: ['rajan', 'shaji', 'anu', 'rahul'], B: '*' }, when: (c) => !c.present('arjun'), steps: [
     L('A', 'ആ ഫോട്ടോയിലുള്ളവനും ബസ് സ്റ്റോപ്പിലെ പരസ്യത്തിലുള്ളവനും ഒരാളാണോ?', 'Is the guy in that photo the same one as in the bus-stop ad?', 0, 'photo'),
     L('B', 'കൂളിംഗ് ഗ്ലാസ് മാറ്റി കണ്ണട വെച്ചാൽ ഒരേ മുഖം തന്നെ.', 'Swap the sunglasses for specs and it\'s the same face.'),
     L('A', 'അപ്പോ നമ്മുടെ മുതലാളി ഒരു ഡിസൈനറാണോ!', 'So our muthalali is a designer!', 0, 'laugh'),
@@ -371,7 +371,7 @@ export const CONVERSATIONS: ConvoDef[] = [
     L('B', 'ഡിസൈൻ പഠിക്കാനോ?', 'To study design?'),
     L('A', 'ആദ്യം ചായ ഉണ്ടാക്കാൻ പഠിക്ക് എന്നാ ചേട്ടൻ പറയുന്നത്.', 'The boss says I should learn to make tea first.', 0, 'laugh'),
   ] },
-  { id: 'p_photo_look', type: 'player', topic: 'photos', roles: { A: ['vasu', 'leela', 'mathai', 'shaji'] }, once: 'ever', weight: 3, steps: [
+  { id: 'p_photo_look', type: 'player', topic: 'photos', roles: { A: ['vasu', 'leela', 'mathai', 'shaji'] }, once: 'ever', weight: 3, when: (c) => !c.present('arjun'), steps: [
     { ask: 'A', ml: '{P}, നിന്റെ മുതലാളി എപ്പോഴാ ഇങ്ങോട്ട് വരുന്നത്? ഫോട്ടോയിൽ മാത്രമേ കാണാറുള്ളൂ.', en: '{Pen}, when does your muthalali ever come by? We only see him in that photo.', choices: [
       { ml: 'അദ്ദേഹം തിരുവനന്തപുരത്ത് തിരക്കിലാ.', en: "He's busy in Thiruvananthapuram.", reply: [L('A', 'തലസ്ഥാനത്തെ വലിയ ആളായി. കട നിന്റെ കയ്യിൽ ഭദ്രം.', "A big man in the capital now. The shop's safe in your hands.", 0, 'photo')] },
       { ml: 'കണക്ക് നോക്കാൻ മാത്രം വരും.', en: 'Only when the accounts need checking.', fav: { A: 1 }, reply: [L('A', 'എല്ലാ മുതലാളിമാരും അങ്ങനെയാ.', 'All owners are like that.', 0, 'laugh')] },
@@ -383,6 +383,109 @@ export const CONVERSATIONS: ConvoDef[] = [
       { ml: 'ഉണ്ട്, കണ്ടുപിടിക്ക്!', en: 'He is. Find him!', reply: [L('A', 'ആ നടുക്ക് ഇരിക്കുന്നത്...? ഹഹ, എനിക്കറിയില്ല.', 'The one in the middle...? Haha, no idea.', 0, 'groupPhoto')] },
       { ml: 'ബാംഗ്ലൂർ പോയപ്പോഴുള്ള ഓർമ്മയാ.', en: "It's from his trip to Bengaluru.", reply: [L('A', 'നല്ല ഓർമ്മ. എല്ലാവരുടെയും മുഖത്ത് ചിരി.', "A lovely one. Everyone's smiling.", 0, 'groupPhoto')] },
       { ml: 'അത് കടയുടെ ഐശ്വര്യം.', en: 'It brings the shop luck.', reply: [L('A', 'അഞ്ഞൂറാനും ഈ പിള്ളേരും, നല്ല കൂട്ട്!', 'Anjooran and these kids, quite the company!', 0, 'laugh')] },
+    ] },
+  ] },
+
+  // ───────────── Arjun, the owner (only when he's dropped in) ─────────────
+  { id: 'c_arjun_bus', type: 'casual', topic: 'arjun', roles: { A: ['rajan', 'shaji', 'kunjappan'], B: ['arjun'] }, steps: [
+    L('A', 'തിരുവനന്തപുരത്ത് നിന്ന് ബസിലാണോ വന്നത്?', 'Came all the way from Thiruvananthapuram by bus?'),
+    L('B', 'ആ. നാല് മണിക്കൂർ. മൂന്ന് ഐഡിയ കിട്ടി, രണ്ടെണ്ണം മറന്നു.', 'Yeah. Four hours. Got three ideas, forgot two.'),
+    L('A', 'ബാക്കി ഒരെണ്ണം?', 'And the third?'),
+    L('B', 'ബസിലെ സീറ്റിന്റെ ഡിസൈനെപ്പറ്റി. ആർക്കും വേണ്ടാത്ത ഒന്ന്.', 'About the bus seats. Something nobody needs.', 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_board', type: 'casual', topic: 'arjun', roles: { A: ['arjun'], B: ['vasu', 'mathai', 'sreedharan', 'leela', 'babu', 'shaji'] }, weight: 0.7, steps: [
+    L('A', 'ആ ബോർഡിലെ letter spacing ഇപ്പോഴും എന്നെ അലട്ടുന്നുണ്ട്.', 'The letter spacing on that board still bothers me.', 0, 'lookOther'),
+    L('B', 'അതിന് എന്താ കുഴപ്പം? വായിക്കാൻ പറ്റുന്നുണ്ടല്ലോ.', "What's wrong with it? I can read it fine."),
+    L('A', 'അതാണ് പ്രശ്നം. ആർക്കും ഒരു കുഴപ്പവും തോന്നുന്നില്ല. എനിക്ക് മാത്രം.', "That's the problem. Nobody minds. Only me."),
+    L('B', 'എന്നാൽ നീ അത് നോക്കാതിരുന്നാൽ പോരേ?', "Then can't you just not look at it?", 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_film', type: 'casual', topic: 'arjun', roles: { A: ['rahul', 'anu', 'shaji', 'kunjappan'], B: ['arjun'] }, steps: [
+    L('A', 'ആ പുതിയ പടം കണ്ടോ?', 'Seen the new film?'),
+    L('B', 'കണ്ടു. Cinematography നന്നായിരുന്നു. കഥ... cinematography നന്നായിരുന്നു.', 'I did. The cinematography was good. The story... the cinematography was good.'),
+    L('A', 'അത്രയ്ക്ക് മോശമാണോ?', 'That bad?', 0, 'laugh'),
+    L('B', 'ഞാൻ ഒന്നും പറഞ്ഞില്ലല്ലോ.', "I didn't say anything."),
+  ] },
+  { id: 'c_arjun_game', type: 'casual', topic: 'arjun', roles: { A: ['rahul', 'anu'], B: ['arjun'] }, steps: [
+    L('A', 'ചേട്ടൻ ഇപ്പോഴും games കളിക്കാറുണ്ടോ?', 'Do you still play games, chetta?'),
+    L('B', 'കളിക്കുന്നതിനേക്കാൾ കൂടുതൽ, ഒരെണ്ണം ഉണ്ടാക്കിയാലോ എന്ന് ആലോചിക്കും.', 'Less playing, more thinking about making one.'),
+    L('A', 'എന്തിനെപ്പറ്റി?', 'About what?'),
+    L('B', 'ഒരു ചായക്കട. ആര് കളിക്കാനാ, അല്ലേ?', 'A tea shop. Who would play that, right?', 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_vasu', type: 'casual', topic: 'arjun', roles: { A: ['vasu'], B: ['arjun'] }, steps: [
+    L('A', 'അർജുനേ, നിനക്ക് ഇപ്പോ എന്താ ജോലി? ആളുകൾ ചോദിക്കുമ്പോൾ ഞാൻ എന്ത് പറയണം?', 'Arjun, what is your job these days? What do I tell people who ask?'),
+    L('B', 'Designer എന്ന് പറഞ്ഞോ, മാഷേ.', 'Just say designer, Mash.'),
+    L('A', 'എന്ത് ഡിസൈൻ?', 'Designing what?'),
+    L('B', '...എല്ലാം. അതാ പ്രശ്നം.', '...Everything. That is the problem.', 0, 'nod'),
+    L('A', 'ഹഹ. ഞങ്ങളുടെ കാലത്ത് ഒരാൾക്ക് ഒരു പണി. നിനക്ക് പത്ത്.', 'Haha. In our time a man had one job. You have ten.', 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_leela', type: 'casual', topic: 'arjun', roles: { A: ['leela'], B: ['arjun'] }, steps: [
+    L('A', 'മോനേ, എപ്പോഴും ആ ഫോണിൽ തന്നെയാണല്ലോ. കണ്ണ് പോകും.', "Mone, always on that phone. You'll ruin your eyes."),
+    L('B', 'ഫോണിൽ അല്ല ചേച്ചീ, ജോലിയിലാ.', "I'm not on the phone, chechi. I'm working."),
+    L('A', 'ഫോണിൽ ജോലിയോ? ഞങ്ങളുടെ കാലത്ത്...', 'Work, on a phone? In our day...'),
+    L('B', '...ജോലി വയലിലായിരുന്നു. അറിയാം ചേച്ചീ.', '...work was out in the fields. I know, chechi.', 0, 'laugh'),
+  ] },
+  { id: 't_shaji_arjun', type: 'tease', topic: 'arjun', roles: { A: ['shaji', 'mathai'], B: ['arjun'] }, steps: [
+    L('A', 'മുതലാളി വന്നല്ലോ! ഇന്ന് ചായക്ക് വില കൂടുമോ?', "The muthalali's here! Is tea going up today?", 0, 'laugh'),
+    L('B', 'വില കൂട്ടണമെങ്കിൽ ഒരു presentation വേണം. അതിന് എനിക്ക് മടിയാ.', "Raising prices needs a presentation. I can't be bothered."),
+    L('A', 'ഹഹ, അത് നന്നായി. മടി കാരണം ചായ ലാഭം.', 'Haha, good. Cheap tea, thanks to laziness.', 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_cricket', type: 'casual', topic: 'arjun', roles: { A: ['kunjappan'], B: ['arjun'] }, steps: [
+    L('A', 'ഇന്നലത്തെ കളി കണ്ടോ?', "Did you watch yesterday's match?"),
+    L('B', 'Highlights കണ്ടു. മുഴുവൻ കാണാനുള്ള ക്ഷമ ഇല്ല.', 'Watched the highlights. No patience for the whole thing.'),
+    L('A', 'അതെന്ത് ആരാധകനാ!', 'What kind of fan is that!', 1, 'gesture'),
+    L('B', 'ഞാൻ ആരാധകനാണെന്ന് പറഞ്ഞിട്ടില്ലല്ലോ.', 'I never said I was a fan.'),
+  ] },
+  { id: 'c_arjun_rain', type: 'casual', topic: 'arjun', roles: { A: ['arjun'], B: '*' }, when: (c) => c.raining, steps: [
+    L('A', 'ഈ മഴയുടെ ശബ്ദം റെക്കോർഡ് ചെയ്യണം. ഏതെങ്കിലും പ്രോജക്റ്റിന് ഉപകരിക്കും.', "I should record this rain. It'll be useful for some project."),
+    L('B', 'ഏത് പ്രോജക്റ്റ്?', 'Which project?'),
+    L('A', 'ഇതുവരെ തുടങ്ങിയിട്ടില്ലാത്ത ഒന്ന്.', "One I haven't started yet."),
+  ] },
+  { id: 'c_arjun_tea', type: 'casual', topic: 'arjun', roles: { A: ['arjun'], B: '*' }, steps: [
+    L('A', 'തിരുവനന്തപുരത്ത് കഫേകളിൽ നൂറ്റമ്പത് രൂപയുടെ ചായ. ഇതിന്റെ പകുതി രുചിയില്ല.', 'In the city cafés, a hundred and fifty rupees for tea. Not half as good as this.'),
+    L('B', 'എന്നാൽ ഇവിടെയും വില കൂട്ടിക്കോ.', 'Then put the price up here too.', 0, 'laugh'),
+    L('A', 'ഇല്ല. അപ്പോ ഇതും ഒരു കഫേ ആവും. പിന്നെ എനിക്ക് പോകാൻ ഒരിടമില്ല.', "No. Then this becomes a café too, and I'll have nowhere to go."),
+  ] },
+  { id: 'c_arjun_shades', type: 'casual', topic: 'arjun', roles: { A: ['shaji', 'anu', 'rahul', 'babu'], B: ['arjun'] }, steps: [
+    L('A', 'ആ ഫോട്ടോയിലെ കൂളിംഗ് ഗ്ലാസ് ഇപ്പോ എവിടെ?', 'Where are the sunglasses from that photo?', 0, 'photo'),
+    L('B', 'അത് ഒരു phase ആയിരുന്നു. നമ്മൾ അതിനെപ്പറ്റി സംസാരിക്കില്ല.', 'That was a phase. We do not talk about it.'),
+  ] },
+  { id: 'c_arjun_config', type: 'casual', topic: 'arjun', roles: { A: ['anu', 'rahul', 'appu'], B: ['arjun'] }, steps: [
+    L('A', 'ആ ബാംഗ്ലൂർ ഫോട്ടോയിൽ ചേട്ടൻ എവിടെയാ?', 'Where are you in that Bengaluru photo, chetta?', 0, 'groupPhoto'),
+    L('B', 'കണ്ടുപിടിക്ക്. Hint: ചിരിക്കുന്നവരുടെ കൂട്ടത്തിലുണ്ട്.', "Find me. Hint: I'm one of the ones smiling."),
+    L('A', 'എല്ലാവരും ചിരിക്കുന്നുണ്ടല്ലോ!', 'Everyone is smiling!'),
+    L('B', 'അതാണ് Config. രണ്ട് ദിവസം, ഒരു വർഷത്തെ ഐഡിയകൾ.', "That's Config for you. Two days, a year's worth of ideas."),
+  ] },
+  { id: 'c_arjun_appu', type: 'casual', topic: 'arjun', roles: { A: ['appu'], B: ['arjun'] }, steps: [
+    L('A', 'ചേട്ടാ, ഇന്നലെ പറഞ്ഞ ആ ഐഡിയ എന്തായി?', 'Chetta, what happened to that idea you mentioned yesterday?'),
+    L('B', 'ഏത്? ഇന്നലെ ഏഴെണ്ണം ഉണ്ടായിരുന്നു.', 'Which one? There were seven yesterday.'),
+    L('A', 'ആ ആപ്പ്.', 'The app.'),
+    L('B', 'അത് ഇപ്പോ ഒരു animation ആയി. നാളെ ചിലപ്പോൾ ഒരു t-shirt ആവും.', "It's an animation now. Tomorrow it might be a t-shirt.", 0, 'laugh'),
+  ] },
+  { id: 'c_arjun_quiet', type: 'casual', topic: 'arjun', roles: { A: ['sreedharan'], B: ['arjun'] }, steps: [
+    L('A', 'ഹും.', 'Hm.', 0, 'nod'),
+    L('B', 'ഹും.', 'Hm.', 0, 'nod'),
+    L('A', 'നല്ല ചായ.', 'Good tea.'),
+    L('B', 'ആ.', 'Yeah.'),
+  ] },
+  { id: 'p_arjun_sales', type: 'player', topic: 'arjun', roles: { A: ['arjun'] }, once: 'day', weight: 3, steps: [
+    { ask: 'A', ml: '{P}, എങ്ങനെയുണ്ട് കച്ചവടം?', en: "{Pen}, how's business?", choices: [
+      { ml: 'നന്നായി പോകുന്നു.', en: "It's going well.", fav: { A: 1 }, reply: [L('A', 'നല്ലത്. ഞാൻ അതൊരു graph ആക്കി നോക്കട്ടെ... അല്ലെങ്കിൽ വേണ്ട, നീ പറഞ്ഞത് വിശ്വസിക്കാം.', "Good. Let me make a graph of it... actually no, I'll take your word for it.")] },
+      { ml: 'മഴ കാരണം കുറച്ച് കുറവാ.', en: "A bit slow, because of the rain.", reply: [L('A', 'മഴയെ കുറ്റം പറഞ്ഞാൽ മതി. മഴ പരാതി പറയില്ലല്ലോ.', "Blame the rain. The rain won't complain.", 0, 'laugh')] },
+      { ml: 'മുതലാളി വന്നപ്പോ കൂടി.', en: 'It picked up when you walked in.', reply: [L('A', 'Flattery. Noted. ശമ്പളം കൂടില്ല.', 'Flattery. Noted. Your salary is not going up.', 0, 'laugh')] },
+    ], timeout: [L('A', 'തിരക്കാണല്ലേ. അതുതന്നെ ഉത്തരം.', "Busy, huh. That's an answer in itself.")] },
+  ] },
+  { id: 'p_arjun_sign', type: 'player', topic: 'arjun', roles: { A: ['arjun'] }, once: 'ever', weight: 2, steps: [
+    { ask: 'A', ml: '{P}, ബോർഡിന്റെ നിറം ഒന്ന് മാറ്റിയാലോ? പച്ചയ്ക്ക് പകരം... അല്ലെങ്കിൽ വേണ്ട. അല്ലെങ്കിൽ...', en: '{Pen}, should we change the board\'s colour? Instead of the green... no, never mind. Or maybe...', choices: [
+      { ml: 'മാറ്റണ്ട, ഇത് നല്ലതാ.', en: "Leave it, it's good.", reply: [L('A', 'ശരി. ഞാൻ ഒരു മൂന്ന് ദിവസം കൂടി ആലോചിക്കട്ടെ.', 'Okay. Let me think about it for three more days.')] },
+      { ml: 'ചുവപ്പ് ആക്കിയാലോ?', en: 'How about red?', reply: [L('A', 'ചുവപ്പ്... ചായക്കടയ്ക്ക് ചുവപ്പ്... ഹ്മ്. Interesting. ഒരു moodboard ഉണ്ടാക്കണം.', 'Red... a red tea shop... hmm. Interesting. I need a moodboard.')] },
+      { ml: 'മുതലാളി overthink ചെയ്യുകയാ.', en: "You're overthinking it.", fav: { A: 1 }, reply: [L('A', 'ഞാനോ? Overthinking-ഓ? ...ശരിയാ.', 'Me? Overthinking? ...Fair.', 0, 'laugh')] },
+    ] },
+  ] },
+  { id: 'p_arjun_idea', type: 'player', topic: 'arjun', roles: { A: ['arjun'] }, once: 'day', weight: 2, steps: [
+    { ask: 'A', ml: '{P}, ഒരു ഐഡിയ. ഓരോ ചായഗ്ലാസിലും ഒരു QR code. ഓരോ ഗ്ലാസിനും ഒരു കഥ.', en: '{Pen}, an idea. A QR code on every tea glass. Every glass gets a story.', choices: [
+      { ml: 'അത് കൊള്ളാം!', en: "That's good!", reply: [L('A', 'അല്ലേ? ...നാളെ ആകുമ്പോഴേക്കും എനിക്ക് തന്നെ ബോറടിക്കും.', "Right? ...By tomorrow I'll be bored of it myself.")] },
+      { ml: 'ഗ്ലാസ് കഴുകുമ്പോൾ QR പോവില്ലേ?', en: "Won't the QR wash off?", fav: { A: 1 }, reply: [L('A', '...അതാണ് എന്റെ എല്ലാ ഐഡിയകളുടെയും പ്രശ്നം. Reality.', '...That is the problem with all my ideas. Reality.', 0, 'laugh')] },
+      { ml: 'ആദ്യം ഗ്ലാസ് പൊട്ടാതെ നോക്കാം.', en: "Let's first stop the glasses from breaking.", reply: [L('A', 'Fair point. Priorities.', 'Fair point. Priorities.', 0, 'nod')] },
     ] },
   ] },
 
