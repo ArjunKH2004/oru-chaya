@@ -6,7 +6,7 @@ export interface Appearance {
   height: number; build: number; // multipliers
 }
 export interface OrderOption { items: [DrinkId | SnackId, number][]; weight: number }
-export interface Visit { arrive: string; stay: number; /** how likely this visit is on a given day (default: most days) */ chance?: number; /** not before this day */ minDay?: number; seat?: string[]; orders?: OrderOption[]; standAtCounter?: boolean; from?: 'east' | 'west' | 'north' | 'bus' | 'auto' }
+export interface Visit { arrive: string; stay: number; /** how likely this visit is on a given day (default: most days) */ chance?: number; /** comes every N days (from minDay), instead of by chance */ every?: number; /** not before this day */ minDay?: number; seat?: string[]; orders?: OrderOption[]; standAtCounter?: boolean; from?: 'east' | 'west' | 'north' | 'bus' | 'auto' }
 export interface NPCDef {
   id: string; name: string; nameMl: string; role: string; roleMl: string;
   personality: 'argumentative' | 'talkative' | 'quiet' | 'sarcastic' | 'gossip' | 'brisk' | 'gentle' | 'cheerful';
@@ -129,7 +129,8 @@ export const NPCS: NPCDef[] = [
     voice: { pitch: 118, speed: 1.0, breath: 0.6 }, calls: 'ഡാ', callsEn: 'da',
     favouriteDrink: 'kattan', favouriteSnack: 'pazhampori', snackPrefs: ['pazhampori', 'parippuvada'],
     appearance: { skin: 0x8a5a3c, shirt: 0xeeeae0, lower: 0x2e3a52, lowerType: 'trousers', hair: 0x0e0a08, hairStyle: 'side', specs: true, beard: true, moustache: true, bag: 0x2a2a2e, height: 1.0, build: 0.94 },
-    visits: [{ arrive: '15:30', stay: 95, seat: ['R2', 'R1', 'V4'], from: 'bus', chance: 0.4, minDay: 2, orders: [O([['kattan', 1], ['pazhampori', 1]], 3), O([['kattan', 1]], 2), O([['chaya', 1]], 1)] }],
+    // every other day from Day 2, off the afternoon bus; stays till closing
+    visits: [{ arrive: '15:30', stay: 600, seat: ['R2', 'R1', 'V4'], from: 'bus', every: 2, minDay: 2, orders: [O([['kattan', 1], ['pazhampori', 1]], 3), O([['kattan', 1]], 2), O([['chaya', 1]], 1)] }],
     relationships: { appu: 'friend', vasu: 'respect', leela: 'familiar', shaji: 'teasing', rahul: 'familiar', anu: 'familiar' },
     topics: ['films', 'games', 'design', 'ideas', 'weather'], pays: 'exact', color: '#ffd6a0', owner: true,
   },
