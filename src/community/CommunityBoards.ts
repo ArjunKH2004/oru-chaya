@@ -3,6 +3,7 @@ import type { Game } from '../core/Game';
 import { SHOP } from '../world/Layout';
 import { ML_FONT } from '../world/Textures';
 import { CommunityApi, WallMessage, WallSticker } from './api';
+import { StickerViewer } from '../ui/StickerViewer';
 import { CommunityPanel } from '../ui/CommunityPanel';
 
 /** Hand-lettering: Bright Chalk for Latin, Manjari for Malayalam. */
@@ -41,6 +42,8 @@ export class CommunityBoards {
   messages: WallMessage[] = [];
   stickers: WallSticker[] = [];
   panel: CommunityPanel;
+  viewer: StickerViewer;
+  private hoverSticker: WallSticker | null = null;
   private refreshT = 0;
   private hoverName: string | null = null;
 
@@ -61,11 +64,13 @@ export class CommunityBoards {
     const noteHit = board(NOTE, this.noteTex, m.darkWood);
     const stickerHit = board(STK, this.stickerTex, m.wood);
     this.panel = new CommunityPanel(g, this);
+    this.viewer = new StickerViewer(g, this);
     g.interact.register({ id: 'community-notes', objects: [noteHit], range: 2.8, prompt: () => 'Message wall · read & leave a note', interact: () => this.panel.open('notes') });
     g.interact.register({
       id: 'community-stickers', objects: [stickerHit], range: 2.8,
-      prompt: () => (this.hoverName ? `Sticker by ${this.hoverName} · add yours` : 'Sticker wall · add a sticker'),
-      interact: () => this.panel.open('stickers'),
+      prompt: () => (this.hoverSticker ? `Look at ${this.hoverName ? `${this.hoverName}'s sticker` : 'this sticker'}` : 'Sticker wall · add a sticker'),
+      // on a sticker: a close look at it (3D, holographic); anywhere else: the panel to add your own
+      interact: () => { if (this.hoverSticker && this.loaded.has(this.hoverSticker.id)) this.viewer.show(this.hoverSticker); else this.panel.open('stickers'); },
       // where the crosshair lands on the board → which sticker (topmost) is under it
       hit: (p) => {
         // carry the crosshair ray on from the (thick) hit box to the board's actual surface
@@ -73,7 +78,7 @@ export class CommunityBoards {
         const t = Math.abs(p.x - cam.x) > 1e-4 ? (faceX - cam.x) / (p.x - cam.x) : 1;
         const qy = cam.y + (p.y - cam.y) * t, qz = cam.z + (p.z - cam.z) * t;
         const u = (qz - STK.z) / STK.w + 0.5, v = (Y - qy) / STK.h + 0.5;
-        this.hoverName = this.stickerAt(u, v)?.name ?? null;
+        this.hoverSticker = this.stickerAt(u, v); this.hoverName = this.hoverSticker?.name || null;
       },
     });
     this.drawNotes(); this.drawStickers();
