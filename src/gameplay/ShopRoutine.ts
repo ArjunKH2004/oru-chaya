@@ -37,7 +37,7 @@ export class ShopRoutine {
       prompt: () => {
         if (this.shutterAnim !== 0) return null;
         const late = g.time.hour >= 19.6;
-        if (late && (g.helper.phase === 'wage' || g.helper.phase === 'leaving') && g.helper.here) return null; // Appu's being paid / on his way out
+        if (late && g.helper.here && g.helper.phase === 'wage') return "Appu's waiting for his wage · കൂലി കൊടുക്കാം";
         if (!this.open) {
           if (this.onBreak) return late ? 'End the day · കട പൂട്ടാം' : 'Open the shutter again · ഷട്ടർ തുറക്കാം';
           return g.time.hour > 19.3 ? null : 'Open the shutter · ഷട്ടർ തുറക്കാം';
@@ -49,8 +49,7 @@ export class ShopRoutine {
         const late = g.time.hour >= 19.6;
         if (!this.open) {
           if (this.onBreak && late) {
-            if (g.helper.wageDue) { g.helper.askWage(() => { this.closed = true; this.endRequested = true; }); return; }
-            if (g.helper.here && g.helper.phase !== 'off') return;
+            if (g.helper.beforeClosing(() => { this.closed = true; this.endRequested = true; })) return;
             this.closed = true; this.endRequested = true; return;
           }
           this.onBreak = false; this.openShutter(); return;
@@ -61,8 +60,7 @@ export class ShopRoutine {
         }
         if (late) {
           // Appu asks for his wage and goes home first; then it comes down
-          if (g.helper.wageDue) { g.helper.askWage(() => this.closeShutter()); return; }
-          if (g.helper.here && g.helper.phase !== 'off') return;
+          if (g.helper.beforeClosing(() => this.closeShutter())) return;
           this.closeShutter(); return;
         }
         this.pullDownForBreak();
