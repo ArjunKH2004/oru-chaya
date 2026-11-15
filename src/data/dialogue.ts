@@ -41,11 +41,7 @@ export const OWNER_MUTTER: { ml: string; en: string }[] = [
   { ml: 'പുതിയ ഐഡിയ. ...പഴയ ഐഡിയ ആയിരുന്നു.', en: 'New idea. ...It was an old idea.' },
 ];
 
-/** Arjun paying at his own shop, and leaving. */
-export const OWNER_BILL: { ml: string; en: string }[] = [
-  { ml: 'എത്രയായി? ...സ്വന്തം കടയിൽ ഞാൻ തന്നെ കാശ് കൊടുക്കുന്നു. Irony.', en: 'How much? ...Paying at my own shop. Irony.' },
-  { ml: 'ബില്ല് പറ. Discount ചോദിക്കില്ല, പേടിക്കണ്ട.', en: "Tell me the bill. I won't ask for a discount, relax." },
-];
+/** Arjun leaving (he never pays: it's his shop). */
 export const OWNER_BYE: { ml: string; en: string }[] = [
   { ml: 'ശരി, ഞാൻ ഇറങ്ങുന്നു. ഒന്നും മാറ്റണ്ട. ...ബോർഡ് ഒഴികെ. അതും വേണ്ട.', en: "Right, I'm off. Don't change anything. ...Except the board. Actually, no." },
   { ml: 'അടുത്ത ബസ് പിടിക്കണം. നന്നായി നോക്കിക്കോ.', en: 'Got to catch the next bus. Look after the place.' },
