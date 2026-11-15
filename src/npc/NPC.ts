@@ -183,6 +183,7 @@ export class NPC {
     } else m.lookYaw = Math.sin(this.stateT * 0.23 + this.pos.x) * 0.35;
     if (this.busyTalking <= 0 && m.heat > 0) m.heat = Math.max(0, m.heat - dt * 0.5);
     m.update(dt, speed);
+    if (this.sketchbook) this.sketchbook.visible = m.armPose === 'read'; // Arjun's sketchbook, only while he sketches
     // a held glass stays upright whatever the arm is doing (tipping a little towards the mouth on a sip)
     if (this.held && this.held.parent === m.rightHand) {
       m.root.updateWorldMatrix(true, true);
