@@ -92,7 +92,9 @@ export class ConversationSystem {
     const used = new Set<NPC>();
     for (const r of ['A', 'B', 'C'] as Role[]) {
       const spec = def.roles[r]; if (!spec) continue;
-      const pool = free.filter((n) => !used.has(n) && (spec === '*' ? n.id !== 'appu' : spec.includes(n.id))); // Appu only plays parts written for him
+      // Appu only plays parts written for him; Arjun isn't an "anyone" in talk about his own photos or his own ad
+      const anyone = (n: NPC) => n.id !== 'appu' && !(n.id === 'arjun' && (def.topic === 'photos' || def.topic === 'busad'));
+      const pool = free.filter((n) => !used.has(n) && (spec === '*' ? anyone(n) : spec.includes(n.id)));
       // conversation partners should be reasonably close to each other
       const near = cast.A ? pool.filter((n) => n.pos.distanceTo(cast.A!.pos) < 6.5) : pool;
       if (!near.length) return null;
