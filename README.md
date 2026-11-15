@@ -98,7 +98,7 @@ free spot at the counter) gets their own place to stand.
 ## The owner
 
 The shop belongs to **Arjun**, a multidisciplinary designer from Thiruvananthapuram; you're the shopkeeper who runs it for him.
-From Day 2 he drops in on some afternoons (about 2 days in 5), off the bus, and sits in the corner with a kattan and a pazhampori.
+From Day 2 he comes every other day (Days 2, 4, 6…), off the afternoon bus at about 3:30, sits in the corner with a kattan and a pazhampori, and stays till closing. He's the owner, so he never pays.
 He chats with the regulars and Appu about everyday things (the bus, the rain, cricket, films, a wedding), asks you about business,
 pitches the odd idea, makes the occasional dry remark, and in between just sits there sketching, on his phone, or looking at the road.
 Around the shop: his photo (with two Kairali second-show tickets tucked in the frame), the Figma Config India 2026 photo from Bengaluru
