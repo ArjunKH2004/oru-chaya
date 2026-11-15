@@ -548,6 +548,7 @@ export class Chaayakada {
       return true;
     }).catch(() => false);
     void loadMem('png').then((ok) => { if (!ok) void loadMem('jpg'); });
+    this.ownerDetails(add);
     // price list board (hanging over the counter, facing customers)
     const prices = handwrittenBoard('വില വിവരം', ['ചായ ........... 12', 'കട്ടൻ ......... 10', 'കാപ്പി ......... 15', 'പഴംപൊരി ..... 15', 'വട ............. 10', 'ബജി ............ 12', 'പഫ്സ് .......... 20'], 512, 520, '#f2ecd8', '#1a2a5a');
     const pb = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.76), new THREE.MeshStandardMaterial({ map: prices })); pb.position.set(1.1, 2.3, -0.87); this.root.add(pb);
@@ -697,6 +698,51 @@ export class Chaayakada {
     sbm.position.set(SHOP.maxX + 0.02, 1.75, 2.85); sbm.rotation.set(0, -Math.PI / 2, 0.03); this.root.add(sbm);
     // custom poster, if dropped into public/assets/posters/soda.png (square, e.g. 1024×1024)
     customImage('assets/posters/soda.png', sbm.material as THREE.MeshStandardMaterial);
+  }
+
+  /** Small traces of Arjun, the owner: film tickets in his photo frame, his Config badge, an ideas list, a sketchbook. */
+  private ownerDetails(add: (mat: THREE.Material, w: number, h: number, x: number, y: number, z: number, ry: number, story?: string) => THREE.Mesh) {
+    const m = this.m, wallZ = SHOP.backZ;
+    const tex = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, age = 0.5) => { const [c, g] = makeCanvas(w, h); draw(g); weatherCanvas(g, w, h, age); return new THREE.MeshStandardMaterial({ map: canvasToTexture(c), roughness: 0.95 }); };
+    // two old film tickets tucked into the corner of his photo frame
+    const ticket = (seat: string, hue: string) => tex(160, 80, (g) => {
+      g.fillStyle = hue; g.fillRect(0, 0, 160, 80); g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '700 17px Georgia'; g.fillText('KAIRALI', 10, 24);
+      g.font = '12px Georgia'; g.fillText('2nd SHOW · ' + seat, 10, 44); g.fillText('ADMIT ONE', 10, 64);
+      g.setLineDash([3, 3]); g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(120, 4); g.lineTo(120, 76); g.stroke();
+    }, 0.7);
+    const t1 = add(ticket('ROW F 14', '#e9c98a'), 0.075, 0.038, 4.27, 1.83, wallZ + 0.03, 0, 'tickets'); t1.rotation.z = 0.35;
+    const t2 = add(ticket('ROW D 9', '#d9b4b0'), 0.075, 0.038, 4.25, 1.86, wallZ + 0.034, 0, 'tickets'); t2.rotation.z = 0.12;
+    // his Config India 2026 badge, on a green lanyard over the corner of the Bengaluru photo
+    const lanyard = new THREE.MeshStandardMaterial({ color: 0x2fae5a, roughness: 0.8 });
+    for (const [dx, a] of [[-0.05, 0.35], [0.05, -0.35]] as const) { const st = box(0.012, 0.16, 0.003, lanyard, 4.93 + dx, 2.21, wallZ + 0.035, this.root); st.rotation.z = a; }
+    add(tex(120, 160, (g) => {
+      g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, 120, 160); g.fillStyle = '#1e1e1e'; g.fillRect(0, 0, 120, 42);
+      g.fillStyle = '#fff'; g.font = '700 16px sans-serif'; g.fillText('CONFIG', 12, 27);
+      g.fillStyle = '#1e1e1e'; g.font = '700 13px sans-serif'; g.fillText('INDIA 2026', 12, 64); g.font = '11px sans-serif'; g.fillText('BENGALURU', 12, 82);
+      g.fillStyle = '#36c8ff'; g.beginPath(); g.moveTo(60, 98); g.lineTo(84, 140); g.lineTo(36, 140); g.closePath(); g.fill();
+    }, 0.3), 0.06, 0.08, 4.93, 2.09, wallZ + 0.036, 0, 'badge');
+    // his running list of ideas, pinned under the photos
+    add(tex(220, 290, (g) => {
+      g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 220, 290); g.strokeStyle = 'rgba(80,110,170,.25)'; for (let y = 52; y < 290; y += 26) { g.beginPath(); g.moveTo(8, y); g.lineTo(212, y); g.stroke(); }
+      g.fillStyle = '#26324a'; g.font = 'italic 700 21px Georgia'; g.fillText('ideas (v37)', 14, 36);
+      const items = ['tea shop app', 'short film: rain', 'font from the old board', 'sticker wall', 'a game about this shop??', 'QR on tea glasses', 'animate the radio'];
+      const crossed = [0, 5];
+      g.font = 'italic 16px Georgia';
+      items.forEach((t, i) => {
+        const y = 72 + i * 26; g.fillStyle = '#26324a'; g.fillText(`${i + 1}. ${t}`, 14, y);
+        if (crossed.includes(i)) { g.strokeStyle = '#a3261b'; g.lineWidth = 2; g.beginPath(); g.moveTo(12, y - 6); g.lineTo(14 + g.measureText(`${i + 1}. ${t}`).width, y - 4); g.stroke(); }
+        if (i === 3) { g.fillStyle = '#2f6a2a'; g.fillText('✓', 196, y); }
+      });
+      g.save(); g.translate(196, 250); g.rotate(-0.4); g.fillStyle = '#a3261b'; g.font = 'italic 13px Georgia'; g.fillText('+ more?', -40, 0); g.restore();
+      g.fillStyle = '#c0392b'; g.beginPath(); g.arc(110, 10, 6, 0, 7); g.fill(); // the pin
+    }, 0.45), 0.15, 0.2, 4.45, 1.52, wallZ + 0.012, 0, 'ideas');
+    // a closed sketchbook and a pencil on the radio shelf
+    const book = box(0.15, 0.014, 0.2, new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.85 }), SPOTS.radio.x + 0.36, SPOTS.radio.y - 0.143, -3.76, this.dyn);
+    book.rotation.y = 0.18; this.story.push({ id: 'sketchbook', obj: book });
+    const band = box(0.004, 0.016, 0.2, new THREE.MeshStandardMaterial({ color: 0xc0392b }), SPOTS.radio.x + 0.41, SPOTS.radio.y - 0.143, -3.75, this.dyn); band.rotation.y = 0.18;
+    const pencil = cyl(0.004, 0.004, 0.16, new THREE.MeshStandardMaterial({ color: 0xf2c230 }), SPOTS.radio.x + 0.35, SPOTS.radio.y - 0.13, -3.74, this.dyn, 6);
+    pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.5;
+    void m;
   }
 
   private colliders() {
