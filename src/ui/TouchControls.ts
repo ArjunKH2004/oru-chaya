@@ -9,7 +9,7 @@ import type { Game } from '../core/Game';
  *  · a pause button, and a "turn your phone" hint in portrait
  */
 export class TouchControls {
-  private stick = { id: -1, ox: 0, oy: 0 };
+  private stick = { id: -1, ox: 0, oy: 0, t0: 0, moved: 0 };
   private look = { id: -1, x: 0, y: 0, sx: 0, sy: 0, t0: 0, moved: 0 };
   private base = document.getElementById('tStick')!;
   private knob = document.getElementById('tKnob')!;
@@ -34,6 +34,17 @@ export class TouchControls {
     // fast time: a toggle instead of holding T
     const fast = document.getElementById('tFast')!;
     press(fast, () => { const on = !game.input.keys.has('KeyT'); if (on) game.input.keys.add('KeyT'); else game.input.keys.delete('KeyT'); fast.classList.toggle('on', on); });
+    // Spectator: hold ▲ / ▼ to fly up and down (▼ also leaves someone's eyes); tap the speed pill to cycle speeds
+    const hold = (el: HTMLElement, key: string) => {
+      const on = (e: Event) => { e.preventDefault(); e.stopPropagation(); game.input.keys.add(key); el.classList.add('on'); };
+      const off = (e: Event) => { e.preventDefault(); game.input.keys.delete(key); el.classList.remove('on'); };
+      el.addEventListener('touchstart', on, { passive: false });
+      el.addEventListener('touchend', off); el.addEventListener('touchcancel', off);
+    };
+    hold(document.getElementById('tFlyUp')!, 'Space');
+    hold(document.getElementById('tFlyDown')!, 'ShiftLeft');
+    const sp = document.getElementById('tFlySpeed')!;
+    press(sp, () => { const s = game.spectator; const steps = [0.5, 1, 2, 4]; const i = steps.findIndex((x) => x >= s.speed - 1e-3); s.speed = steps[(i + 1) % steps.length]; sp.textContent = `×${s.speed}`; });
     this.side.addEventListener('touchstart', (e) => {
       const b = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (!b) return;
       e.preventDefault(); e.stopPropagation(); game.input.press(b.dataset.k!);
@@ -47,7 +58,7 @@ export class TouchControls {
     for (const t of Array.from(e.changedTouches)) {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       if (t.clientX - r.left < r.width * 0.45 && this.stick.id < 0) {
-        this.stick = { id: t.identifier, ox: t.clientX, oy: t.clientY };
+        this.stick = { id: t.identifier, ox: t.clientX, oy: t.clientY, t0: performance.now(), moved: 0 };
         this.base.style.left = `${t.clientX - 60}px`; this.base.style.top = `${t.clientY - 60}px`;
         this.base.classList.add('on'); this.knob.style.transform = '';
       } else if (this.look.id < 0) {
@@ -61,6 +72,7 @@ export class TouchControls {
       if (t.identifier === this.stick.id) {
         e.preventDefault();
         let dx = t.clientX - this.stick.ox, dy = t.clientY - this.stick.oy;
+        this.stick.moved = Math.max(this.stick.moved, Math.hypot(dx, dy));
         const d = Math.hypot(dx, dy), max = 55;
         if (d > max) { dx *= max / d; dy *= max / d; }
         this.knob.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -82,6 +94,8 @@ export class TouchControls {
       if (t.identifier === this.stick.id) {
         this.stick.id = -1; this.base.classList.remove('on');
         inp.touchMove.x = inp.touchMove.y = 0; inp.touchRun = false;
+        // a quick tap on the left half (not a push of the stick) still uses / picks what's there
+        if (this.stick.moved < 12 && performance.now() - this.stick.t0 < 450) this.tapAt(t.clientX, t.clientY);
       } else if (t.identifier === this.look.id) {
         // a quick tap (not a swipe) on something in the world uses it
         if (this.look.moved < 12 && performance.now() - this.look.t0 < 450) this.tapAt(t.clientX, t.clientY);
@@ -93,6 +107,7 @@ export class TouchControls {
     const g = this.game;
     const r = g.sm.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    if (g.spectator.active) { g.spectator.watchAt(ndc); return; } // tap someone to see through their eyes
     const it = g.interact.pickAt(g.camera, ndc, this.ray);
     if (it && g.player.frozen <= 0) it.interact();
   }
@@ -101,6 +116,7 @@ export class TouchControls {
   private tick = () => {
     requestAnimationFrame(this.tick);
     const g = this.game; if (!g.running) return;
+    if (g.spectator.active) { const sp = document.getElementById('tFlySpeed')!; const t = `×${g.spectator.speed}`; if (sp.textContent !== t) sp.textContent = t; }
     const f = g.interact.focused;
     const label = f?.prompt() ?? '';
     this.act.classList.toggle('on', !!label && !g.paused);
