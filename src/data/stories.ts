@@ -1,7 +1,7 @@
 /** Inspectable details: small stories, never fully explained. */
 export const STORIES: Record<string, { ml: string; en: string }> = {
   calendar: { ml: 'മാർച്ച് 2019. ആരും മാറ്റിയിട്ടില്ല. 14-ാം തീയതി ചുവന്ന മഷിയിൽ വട്ടമിട്ടിട്ടുണ്ട്.', en: 'March 2019. Nobody has turned the page since. The 14th is circled in red ink.' },
-  photo: { ml: 'മുതലാളി. കട ഇദ്ദേഹത്തിന്റേതാണ്; നടത്തുന്നത് നീയും. "ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് ഇദ്ദേഹമാണ്.', en: 'The owner, the muthalali. The shop is his; you just run it. He was the first to say "oru chaya."' },
+  photo: { ml: 'മുതലാളി. "ഒരു ചായ" എന്ന് ആദ്യം പറഞ്ഞത് ഇദ്ദേഹമാണ്. ജീവിച്ചിരിപ്പുണ്ട്, ചായ കുടിക്കാൻ വരാറുമുണ്ട്.', en: 'The owner. He was the first to say "oru chaya." Very much alive, and still drops by for tea.' },
   bengaluru: { ml: 'ബാംഗ്ലൂരിൽ നിന്നൊരു ചെറിയ ഓർമ്മ. കുറേ ഡിസൈനർമാർ, ഒരുപാട് ഓർമ്മകൾ.', en: 'A little memory from Bengaluru. A bunch of designers, and a whole lot of memories.' },
   credit: { ml: 'പറ്റ് ബുക്ക്. ചില പേരുകൾ വെട്ടിയിട്ടുണ്ട്. ചിലത് ഒരിക്കലും വെട്ടില്ല.', en: 'The credit list. Some names are crossed out. Some never will be.' },
   notice: { ml: '"കടം ഇല്ല." തൊട്ടടുത്ത് പറ്റ് ബുക്ക്.', en: '"No credit." Right next to the credit list.' },
