@@ -150,6 +150,26 @@ export class Helper {
   }
 
   // ── closing time: the wage ──
+  /**
+   * Called when you close up. Returns true if Appu needs a moment first (he'll run `close` himself once he's
+   * been paid and gone); false if the shutter can come down right away. Never leaves you stuck.
+   */
+  beforeClosing(close: () => void): boolean {
+    const g = this.game;
+    if (!this.here || this.phase === 'off') return false;
+    if (this.wageDue) { this.askWage(close); return true; }
+    if (this.phase === 'wage') { // he asked; the wage screen may not be up yet
+      this.wageDone = close;
+      if (!g.helperPanel.isOpen) { if (g.spectator.active) this.paid(this.recommendedWage()); else g.helperPanel.openWage(); }
+      return true;
+    }
+    if (this.phase === 'leaving') return false; // paid and on his way out: no need to wait
+    // still walking in / waiting outside (e.g. hired late in the day): send him home, no wage for today
+    this.body.say('ഇന്ന് ഇനി പണിയില്ലല്ലേ? ശരി ചേട്ടാ, നാളെ കാണാം.', "No more work today? Okay chetta, see you tomorrow.");
+    this.walkOff();
+    return false;
+  }
+
   /** Before the shop closes: he comes over and asks; you choose what to pay; he goes; then `then()` closes up. */
   askWage(then: () => void) {
     const g = this.game, b = this.body;
@@ -157,20 +177,28 @@ export class Helper {
     this.phase = 'wage'; this.dropAll(); this.steps = []; this.wageDone = then;
     if (b.inConversation) g.convo.abortFor(b);
     const to = g.spectator.active ? g.spectator.keeper.body.pos : g.player.pos;
-    b.walk(shopRoute(b.pos, this.beside(to)), () => {
+    // if he can't get over to you for some reason, he asks from where he is
+    let asked = false;
+    later(() => { if (!asked && this.phase === 'wage') { asked = true; b.path = []; ask(); } }, 7000);
+    const ask = () => {
+      if (this.phase !== 'wage') return; // already sorted (e.g. you paid from the shutter)
       b.face(to); b.lookTarget = g.spectator.active ? g.spectator.keeper.body.headPos : g.player.camera.position.clone();
       b.say('ചേട്ടാ, ഇന്നത്തെ കൂലി?', "Chetta, today's wage?", { toPlayer: true });
       later(() => {
+        if (this.phase !== 'wage') return;
         if (g.spectator.active) { this.paid(this.recommendedWage()); return; } // the computer shopkeeper pays the going rate
-        g.helperPanel.openWage();
+        if (!g.helperPanel.isOpen) g.helperPanel.openWage();
       }, 1200);
-    });
+    };
+    b.walk(shopRoute(b.pos, this.beside(to)), () => { if (asked) return; asked = true; ask(); });
   }
   /** Can the shop pay `n` today (savings plus today's takings)? */
   canPay(n: number) { return (this.game.save.data.savings ?? 0) + this.game.log.takings >= n; }
   /** You paid him `n` (0 = couldn't pay). He reacts, then walks off; the shop closes once he's out. */
   paid(n: number) {
     const g = this.game, b = this.body, s = g.save.data.helper; if (!s) return;
+    if (this.phase !== 'wage' || s.paidDay === g.save.day) return; // paid once a day, no more
+    this.phase = 'leaving'; // settled: nothing more to ask
     const rec = this.recommendedWage(); const r = n / rec;
     let quit = false;
     let line: { ml: string; en: string };
