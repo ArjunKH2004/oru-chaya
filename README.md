@@ -95,6 +95,16 @@ Up to 10 customers are in and around the shop at once. When it's packed, regular
 come by a little later; anyone waiting (for the shutter, out of the rain, or for a
 free spot at the counter) gets their own place to stand.
 
+## The owner
+
+The shop belongs to **Arjun**, a multidisciplinary designer from Thiruvananthapuram; you're the shopkeeper who runs it for him.
+From Day 2 he drops in on some afternoons (about 2 days in 5), off the bus, and sits in the corner with a kattan and a pazhampori.
+He chats with the regulars and Appu about everyday things (the bus, the rain, cricket, films, a wedding), asks you about business,
+pitches the odd idea, makes the occasional dry remark, and in between just sits there sketching, on his phone, or looking at the road.
+Around the shop: his photo (with two Kairali second-show tickets tucked in the frame), the Figma Config India 2026 photo from Bengaluru
+with his badge hanging on it, his "ideas (v37)" list, a sketchbook on the radio shelf, and his designer ad at the bus stop.
+Character: `src/data/npcs.ts` (`arjun`), conversations `c_arjun_*` / `p_arjun_*` in `src/data/conversations.ts`, lines in `src/data/dialogue.ts` (`OWNER_*`).
+
 ## Savings and a helper
 
 Each day's takings go into the shop's **savings** (shown on the cash tin), carried from day to
