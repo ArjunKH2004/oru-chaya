@@ -148,6 +148,13 @@ body.touch #radiocap { display: none; }
 body.touch #orders { width: min(220px, 30vw); font-size: 12px; max-height: calc(100vh - 80px); }
 body.touch #caption { top: auto; bottom: 46%; font-size: 13px; padding: 5px 12px 3px; }
 #tRotate { display: none; }
+/* Spectator on phones: fly buttons bottom-right (the action button and its extras have nothing to do here) */
+#tFly { display: none; position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(22px, env(safe-area-inset-bottom, 0px)); flex-direction: column; align-items: center; gap: 10px; pointer-events: auto; }
+body.touch.spectating #tFly { display: flex; }
+body.spectating #tAct, body.spectating #tSide { display: none !important; }
+#tFly .tf-btn { width: 74px; height: 74px; border-radius: 18px; background: rgba(20,14,8,.5); border: 2px solid rgba(255,240,210,.55); color: #f6e7c4; font-size: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+#tFly .tf-btn.on { background: rgba(138,47,34,.85); border-color: #fff; }
+#tFly .tf-speed { min-width: 58px; height: 36px; padding: 0 10px; border-radius: 18px; background: rgba(20,14,8,.55); border: 1.5px solid rgba(255,240,210,.45); color: #f6e7c4; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 @media (orientation: portrait) { body.touch #tRotate { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; background: #120d08; color: #f3d9a4; font-size: 18px; padding: 24px; } body.touch #tRotate span { font-size: 15px; opacity: .75; } }
 
 #paper { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
