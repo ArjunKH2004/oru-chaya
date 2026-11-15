@@ -25,6 +25,39 @@ export const ORDER_NONE: L[] = [l('എന്നാൽ ചായ മാത്ര�
 export const ALT_TPL: L[] = [l('എന്നാൽ ഒരു {alt} തരൂ.', 'Then give me a {altEn}.'), l('എന്നാൽ {alt} മതി.', '{altEn} will do then.')];
 export const ASK_AVAIL: L[] = [l('{snack} ഉണ്ടോ?', 'Any {snackEn}?')];
 
+/** Arjun, the owner, walking up to the counter. */
+export const OWNER_HELLO: { ml: string; en: string }[] = [
+  { ml: 'എന്താ, കട ഇപ്പോഴും നിൽക്കുന്നുണ്ടല്ലോ. Good.', en: "Well, the shop's still standing. Good." },
+  { ml: 'ഞാൻ വെറുതെ വന്നതാ. Inspection ഒന്നുമല്ല. ...ശരിക്കും.', en: "Just dropped by. Not an inspection. ...Really." },
+  { ml: 'നാല് മണിക്കൂർ ബസ്. ഒരു കട്ടൻ കിട്ടിയാൽ ഞാൻ വീണ്ടും മനുഷ്യനാകും.', en: 'Four hours on the bus. One kattan and I might be human again.' },
+  { ml: 'ഹലോ. ഒന്നും മാറ്റിയിട്ടില്ലല്ലോ? നല്ലത്. മാറ്റിയാലും പറയണ്ട.', en: "Hello. Haven't changed anything, have you? Good. If you have, don't tell me." },
+];
+/** Arjun on his own at the table: half to himself, sketching or on his phone. */
+export const OWNER_MUTTER: { ml: string; en: string }[] = [
+  { ml: 'ഹ്മ്. ഇത് വേണ്ട.', en: 'Hmm. Not this one.' },
+  { ml: 'ഒരു പിക്സൽ കൂടി... അല്ല. അത് മതി.', en: 'One more pixel... no. That will do.' },
+  { ml: 'ഇത് നാളെ നോക്കാം. നാളെ ഞാൻ വേറെ ആളാവും, അയാൾ നോക്കട്ടെ.', en: "I'll look at this tomorrow. Tomorrow's me can deal with it." },
+  { ml: 'ആ ബോർഡിന്റെ നിഴൽ... ഇല്ല, ഇപ്പോ വേണ്ട.', en: "That shadow on the board... no, not now." },
+  { ml: 'പുതിയ ഐഡിയ. ...പഴയ ഐഡിയ ആയിരുന്നു.', en: 'New idea. ...It was an old idea.' },
+];
+
+/** Arjun paying at his own shop, and leaving. */
+export const OWNER_BILL: { ml: string; en: string }[] = [
+  { ml: 'എത്രയായി? ...സ്വന്തം കടയിൽ ഞാൻ തന്നെ കാശ് കൊടുക്കുന്നു. Irony.', en: 'How much? ...Paying at my own shop. Irony.' },
+  { ml: 'ബില്ല് പറ. Discount ചോദിക്കില്ല, പേടിക്കണ്ട.', en: "Tell me the bill. I won't ask for a discount, relax." },
+];
+export const OWNER_BYE: { ml: string; en: string }[] = [
+  { ml: 'ശരി, ഞാൻ ഇറങ്ങുന്നു. ഒന്നും മാറ്റണ്ട. ...ബോർഡ് ഒഴികെ. അതും വേണ്ട.', en: "Right, I'm off. Don't change anything. ...Except the board. Actually, no." },
+  { ml: 'അടുത്ത ബസ് പിടിക്കണം. നന്നായി നോക്കിക്കോ.', en: 'Got to catch the next bus. Look after the place.' },
+  { ml: 'പോട്ടെ. ബസിൽ ഇരുന്ന് ഒരു ഐഡിയ കൂടി ഉണ്ടാക്കണം.', en: "I'll go. Need to come up with one more idea on the bus." },
+];
+/** Arjun walking past his own ad at the bus stop. */
+export const OWNER_AD: { ml: string; en: string }[] = [
+  { ml: 'ആ ഫോണ്ട് ഇപ്പോ കാണുമ്പോൾ... ഹ്മ്. അടുത്ത വേർഷനിൽ ശരിയാക്കാം.', en: 'Looking at that font now... hmm. Next version.' },
+  { ml: 'ആരെങ്കിലും ഇത് സ്കാൻ ചെയ്യുന്നുണ്ടോ ആവോ.', en: 'I wonder if anyone actually scans this.' },
+  { ml: 'എന്റെ മുഖം ഇത്ര വലുതായി കാണുന്നത് ഒരു വല്ലാത്ത അനുഭവമാണ്.', en: 'Seeing my own face this big is a strange experience.' },
+];
+
 /** At the bus shelter ad ("You have business, but no design? Scan QR to know more"). */
 export const AD_LOOK: { ml: string; en: string; laugh?: boolean }[] = [
   { ml: 'ബിസിനസ് ഉണ്ട്, ഡിസൈൻ ഇല്ല... ഇത് എന്നെപ്പറ്റിയാണല്ലോ!', en: "Business, but no design... that's me!", laugh: true },
