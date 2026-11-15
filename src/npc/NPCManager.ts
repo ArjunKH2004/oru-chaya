@@ -7,7 +7,7 @@ import { BUS_AD, BUS_STOP, SHOP_POSTER, NAV_NODES, ORDER_SPOTS, SEATS, SeatDef, 
 import { pathBetween, route } from './NPCNavigation';
 import { parseTime } from '../world/TimeSystem';
 import { RNG, pick, chance, weightedPick } from '../core/Random';
-import { ANOTHER, ANOTHER_RAIN, BYE, GIVE_UP, GREET_FAMILIAR, GREET_NEW, RAIN_ARRIVE, RAIN_WAIT, REMINDERS, SHUTTER_WAIT, AD_LOOK, POSTER_QUOTE } from '../data/dialogue';
+import { ANOTHER, ANOTHER_RAIN, BYE, GIVE_UP, GREET_FAMILIAR, GREET_NEW, RAIN_ARRIVE, RAIN_WAIT, REMINDERS, SHUTTER_WAIT, AD_LOOK, POSTER_QUOTE, OWNER_HELLO, OWNER_MUTTER, OWNER_BYE, OWNER_AD } from '../data/dialogue';
 import { events } from '../core/Events';
 import { randomOrder } from '../data/randomPeople';
 import { ItemId } from '../data/foods';
@@ -44,7 +44,8 @@ export class NPCManager {
       def.visits.forEach((v, i) => {
         // the morning bus is the day's opening scene on day 1; everything else is up to chance
         const anchor = day === 1 && def.id === 'rajan' && i === 0;
-        if (!anchor && this.rng.chance(0.18)) return;
+        if (v.minDay && day < v.minDay) return;
+        if (v.chance !== undefined ? !this.rng.chance(v.chance) : (!anchor && this.rng.chance(0.18))) return;
         const jitter = anchor ? this.rng.int(-2, 4) : this.rng.int(-25, 25);
         const lead = v.from === 'bus' || v.from === 'auto' ? 3 : 9; // walking time
         const visit: Visit = { ...v, stay: Math.max(6, Math.round(v.stay * this.rng.range(0.7, 1.3))), orders: this.varyOrders(def, v.orders) };
@@ -53,7 +54,7 @@ export class NPCManager {
         this.schedule.push({ npc, visit, at, started: false });
       });
       // now and then a regular drops by at an unusual hour
-      if (this.rng.chance(0.3)) {
+      if (!def.owner && this.rng.chance(0.3)) {
         const at = this.rng.int(8 * 60, 18 * 60 + 30);
         if (mine.every((m) => Math.abs(m - at) > 120) && def.visits[0].from !== 'bus') {
           const base = def.visits[0];
@@ -179,7 +180,7 @@ export class NPCManager {
     npc.speed = 1.2 + Math.random() * 0.15; npc.wet = g.weather.rain > 0.15;
     const from = visit.from ?? 'east';
     if (from === 'bus') {
-      g.traffic.spawnBus({ waitFor: npc, onStopped: (door) => { npc.spawn(door); if (!npc.tutor && chance(0.4)) this.viewAd(npc, () => this.arrive(npc)); else this.arrive(npc); } });
+      g.traffic.spawnBus({ waitFor: npc.def?.id === 'rajan' ? npc : undefined, onStopped: (door) => { npc.spawn(door); if (!npc.tutor && chance(0.4)) { npc.state = 'arriving'; this.viewAd(npc, () => this.arrive(npc)); } else this.arrive(npc); } }); // 'arriving' so they count as here while they look at the ad
       return;
     }
     if (from === 'auto') {
@@ -238,7 +239,8 @@ export class NPCManager {
     let delay = 600;
     if (npc.def && !npc.greeted) {
       npc.greeted = true;
-      if (mem && mem.familiarity >= 2.5 && chance(0.6)) { const l = pick(GREET_FAMILIAR); npc.say(l.ml, l.en, { toPlayer: true }); delay = 2200; }
+      if (npc.def.owner) { const l = pick(OWNER_HELLO); npc.say(l.ml, l.en, { toPlayer: true }); delay = 2600; }
+      else if (mem && mem.familiarity >= 2.5 && chance(0.6)) { const l = pick(GREET_FAMILIAR); npc.say(l.ml, l.en, { toPlayer: true }); delay = 2200; }
       else if (mem && mem.visits <= 1 && g.save.day === 1 && chance(0.3)) { const l = pick(GREET_NEW); npc.say(l.ml, l.en, { toPlayer: true }); delay = 2200; }
     }
     // Vasu Mash picks up the shop's newspaper on his way in
@@ -377,6 +379,7 @@ export class NPCManager {
         break;
       }
       case 'lingering': {
+        if (npc.def?.owner) this.ownerQuiet(npc, dt);
         if (g.routine.paperWith === npc.id && !npc.inConversation) npc.model.armPose = 'read';
         else if (npc.model.armPose === 'read' && npc.inConversation) npc.model.armPose = 'idle';
         // another round?
@@ -470,7 +473,7 @@ export class NPCManager {
     npc.face(V(npc.pos.x, 0, SHOP.counterZ)); npc.state = 'paying'; npc.stateT = 0; npc.askedChange = false;
     g.money.settle(npc, i, () => {
       this.spots[i] = null;
-      later(() => { if (!npc.present) return; const l = pick(BYE); npc.say(l.ml, l.en); this.walkHome(npc); }, 700);
+      later(() => { if (!npc.present) return; const l = pick(npc.def?.owner ? OWNER_BYE : BYE); npc.say(l.ml, l.en); this.walkHome(npc); }, 700);
     });
   }
 
@@ -554,9 +557,28 @@ export class NPCManager {
       if (!npc.present) return;
       npc.face(V(spot.x, 0, BUS_AD.z)); npc.lookTarget = V(spot.x * 0.3 + BUS_AD.x * 0.7, BUS_AD.y, BUS_AD.z);
       const prev = npc.model.armPose; npc.model.armPose = 'phone';
-      later(() => { if (!npc.present) return; const l = pick(AD_LOOK); npc.say(l.ml, l.en); if (l.laugh) npc.model.laughT = 1.2; }, 1400);
+      later(() => { if (!npc.present) return; const l: { ml: string; en: string; laugh?: boolean } = pick(npc.def?.owner ? OWNER_AD : AD_LOOK); npc.say(l.ml, l.en); if (l.laugh) npc.model.laughT = 1.2; }, 1400);
       later(() => { if (!npc.present) return; npc.model.armPose = prev === 'phone' ? 'idle' : prev; npc.lookTarget = null; then(); }, 6000);
     });
+  }
+
+  /** Arjun's quiet spells at the table: a while sketching, a while on his phone, sometimes a word to himself. */
+  private ownerQuiet(npc: NPC, dt: number) {
+    if (npc.inConversation || npc.busyTalking > 0) { if (npc.model.armPose === 'read' || npc.model.armPose === 'phone') npc.model.armPose = 'idle'; npc.quietT = 4; return; }
+    npc.quietT = (npc.quietT ?? 6) - dt;
+    if (npc.quietT > 0) return;
+    npc.quietT = 18 + Math.random() * 30;
+    if (!npc.sketchbook) { // his own sketchbook, open in his hands while he sketches
+      const bk = new THREE.Group();
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.006, 0.15), new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.85 }));
+      const page = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.004, 0.14), new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: 0.95 })); page.position.y = 0.005;
+      bk.add(cover, page); bk.position.set(0.09, -0.06, 0.08); bk.rotation.set(-1.15, 0, 0); bk.visible = false;
+      npc.model.leftHand.add(bk); npc.sketchbook = bk;
+    }
+    const r = Math.random();
+    npc.model.armPose = r < 0.45 ? 'read' : r < 0.75 ? 'phone' : 'idle'; // sketchbook, phone, or just looking out at the road
+    npc.lookTarget = null;
+    if (Math.random() < 0.3) { const l = pick(OWNER_MUTTER); later(() => { if (npc.present && !npc.inConversation) npc.say(l.ml, l.en, { duration: 3 }); }, 1500); }
   }
 
   private spawnPedestrian() {
@@ -574,4 +596,4 @@ export class NPCManager {
     e.walk([b], () => e.despawn());
   }
 }
-declare module './NPC' { interface NPC { tutor?: boolean; payWith?: number; userWaitRain?: boolean; userShelter?: number; reasked?: boolean; askedChange?: boolean } }
+declare module './NPC' { interface NPC { sketchbook?: THREE.Object3D; quietT?: number; tutor?: boolean; payWith?: number; userWaitRain?: boolean; userShelter?: number; reasked?: boolean; askedChange?: boolean } }
