@@ -45,10 +45,11 @@ export class NPCManager {
         // the morning bus is the day's opening scene on day 1; everything else is up to chance
         const anchor = day === 1 && def.id === 'rajan' && i === 0;
         if (v.minDay && day < v.minDay) return;
-        if (v.chance !== undefined ? !this.rng.chance(v.chance) : (!anchor && this.rng.chance(0.18))) return;
+        if (v.every) { if ((day - (v.minDay ?? 1)) % v.every !== 0) return; } // a fixed rhythm (the owner: every other day)
+        else if (v.chance !== undefined ? !this.rng.chance(v.chance) : (!anchor && this.rng.chance(0.18))) return;
         const jitter = anchor ? this.rng.int(-2, 4) : this.rng.int(-25, 25);
         const lead = v.from === 'bus' || v.from === 'auto' ? 3 : 9; // walking time
-        const visit: Visit = { ...v, stay: Math.max(6, Math.round(v.stay * this.rng.range(0.7, 1.3))), orders: this.varyOrders(def, v.orders) };
+        const visit: Visit = { ...v, stay: def.owner ? v.stay : Math.max(6, Math.round(v.stay * this.rng.range(0.7, 1.3))), orders: this.varyOrders(def, v.orders) };
         const at = Math.max(6 * 60 + 58, parseTime(v.arrive) + jitter - lead);
         mine.push(at);
         this.schedule.push({ npc, visit, at, started: false });
@@ -453,6 +454,13 @@ export class NPCManager {
     if (g.routine.paperWith === npc.id) { g.routine.paperWith = null; }
     const spotIdx = this.spots.indexOf(npc);
     const hadOrder = !!npc.order && npc.order.items.some((i) => i.delivered > 0);
+    if (npc.def?.owner) { // the owner doesn't pay at his own shop: a word on the way out, and off to the bus
+      if (spotIdx >= 0) this.spots[spotIdx] = null;
+      npc.state = 'leaving'; npc.stateT = 0;
+      const l = pick(OWNER_BYE); npc.say(l.ml, l.en, { toPlayer: true });
+      later(() => { if (npc.present) this.walkHome(npc); }, 900);
+      return;
+    }
     if (pay && hadOrder) {
       const i = spotIdx >= 0 ? spotIdx : this.spots.findIndex((s) => s === null);
       if (i >= 0) {
