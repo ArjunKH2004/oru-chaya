@@ -114,7 +114,7 @@ export class StickerViewer {
     this.card.style.setProperty('--img', url);
     this.card.innerHTML = `
       <div class="sv-face sv-front"><img src="${esc(src)}" alt="Sticker by ${esc(s.name || 'someone')}" draggable="false"/><div class="sv-holo"></div><div class="sv-sparkle"></div><div class="sv-glare"></div></div>
-      <div class="sv-face sv-back"><div class="sv-paper"></div><span>ഒരു ചായ · sticker wall</span></div>`;
+      <div class="sv-face sv-back"><img src="${esc(src)}" alt="" draggable="false"/><div class="sv-glare"></div></div>`; // the back: the same sticker, mirrored
     this.el.querySelector('.sv-count')!.textContent = `Sticker ${this.i + 1} of ${this.list.length}`;
     this.el.querySelector('.sv-name')!.textContent = s.name ? `Stuck here by ${s.name}` : 'Stuck here by someone';
     this.el.querySelector('.sv-when')!.textContent = s.created_at ? ago(s.created_at) : '';
