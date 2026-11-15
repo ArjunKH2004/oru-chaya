@@ -16,7 +16,7 @@ export class Spectator {
   active = false;
   private pos = new THREE.Vector3();
   private vel = new THREE.Vector3();
-  private speed = 1;                    // scroll-wheel multiplier, 0.1–5 like Minecraft
+  speed = 1;                    // scroll-wheel multiplier, 0.1–5 like Minecraft
   private following: NPC | null = null;
   private saved: { pos: THREE.Vector3; yaw: number; pitch: number } | null = null;
   private ray = new THREE.Raycaster();
@@ -39,6 +39,8 @@ export class Spectator {
     } else {
       if (this.following) this.following.model.head.visible = true;
       this.following = null;
+      g.input.keys.delete('Space'); g.input.keys.delete('ShiftLeft'); // let go of the fly buttons
+      document.querySelectorAll('#tFly .on').forEach((b) => b.classList.remove('on'));
       const kp = this.keeper.body.pos.clone();
       this.keeper.stop();
       if (this.saved) this.saved.pos.copy(kp); // you take over where the shopkeeper was standing
@@ -99,17 +101,21 @@ export class Spectator {
     cam.position.copy(this.pos);
     cam.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
     // left-click someone to see through their eyes
-    if (inp.hit('Mouse0')) {
-      cam.updateMatrixWorld(); g.scene.updateMatrixWorld();
-      this.ray.setFromCamera(new THREE.Vector2(0, 0), cam); this.ray.far = 40;
-      const people = [...g.npcs.present(), this.keeper.body];
-      const hits = this.ray.intersectObjects(people.map((n) => n.model.root), true);
-      if (hits.length) {
-        const o = hits[0].object;
-        const who = people.find((n) => { let x: THREE.Object3D | null = o; while (x) { if (x === n.model.root) return true; x = x.parent; } return false; });
-        if (who) { this.following = who; g.ui.note(`Watching ${who.name} · Shift to leave`, `${who.nameMl}`, 2.5); }
-      }
-    }
+    if (inp.hit('Mouse0')) this.watchAt(new THREE.Vector2(0, 0));
+  }
+
+  /** See through the eyes of whoever is at this screen point (the crosshair, or a tap on a phone). */
+  watchAt(ndc: THREE.Vector2) {
+    const g = this.game, cam = g.camera;
+    if (this.following) return;
+    cam.updateMatrixWorld(); g.scene.updateMatrixWorld();
+    this.ray.setFromCamera(ndc, cam); this.ray.far = 40;
+    const people = [...g.npcs.present(), this.keeper.body, ...(g.helper.here ? [g.helper.body] : [])];
+    const hits = this.ray.intersectObjects(people.map((n) => n.model.root), true);
+    if (!hits.length) return;
+    const o = hits[0].object;
+    const who = people.find((n) => { let x: THREE.Object3D | null = o; while (x) { if (x === n.model.root) return true; x = x.parent; } return false; });
+    if (who) { this.following = who; g.ui.note(`Watching ${who.name} · ${g.input.isTouch ? '▼ to leave' : 'Shift to leave'}`, `${who.nameMl}`, 2.5); }
   }
 
   private leaveFollow() {
@@ -122,6 +128,7 @@ export class Spectator {
   /** The person whose eyes you're looking through, if any. */
   get watching() { return this.following; }
   get hint() {
+    if (this.game.input.isTouch) return this.following ? `Watching ${this.following.name} · ▼ to leave` : 'Spectator · left thumb: fly · swipe: look · hold ▲ ▼: up / down · tap someone to see through their eyes';
     return this.following
       ? `Watching ${this.following.name} · Shift to leave`
       : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · Esc: menu';
