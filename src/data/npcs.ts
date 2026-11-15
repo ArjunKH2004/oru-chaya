@@ -6,7 +6,7 @@ export interface Appearance {
   height: number; build: number; // multipliers
 }
 export interface OrderOption { items: [DrinkId | SnackId, number][]; weight: number }
-export interface Visit { arrive: string; stay: number; seat?: string[]; orders?: OrderOption[]; standAtCounter?: boolean; from?: 'east' | 'west' | 'north' | 'bus' | 'auto' }
+export interface Visit { arrive: string; stay: number; /** how likely this visit is on a given day (default: most days) */ chance?: number; /** not before this day */ minDay?: number; seat?: string[]; orders?: OrderOption[]; standAtCounter?: boolean; from?: 'east' | 'west' | 'north' | 'bus' | 'auto' }
 export interface NPCDef {
   id: string; name: string; nameMl: string; role: string; roleMl: string;
   personality: 'argumentative' | 'talkative' | 'quiet' | 'sarcastic' | 'gossip' | 'brisk' | 'gentle' | 'cheerful';
@@ -20,6 +20,8 @@ export interface NPCDef {
   pays: 'cash' | 'exact' | 'upi' | 'credit-sometimes';
   color: string; // subtitle colour
   readsPaper?: boolean;
+  /** the shop's owner (visits now and then; no surprise extra visits) */
+  owner?: boolean;
 }
 
 const O = (items: [DrinkId | SnackId, number][], weight = 1): OrderOption => ({ items, weight });
@@ -120,6 +122,16 @@ export const NPCS: NPCDef[] = [
     appearance: { skin: 0x7a4c32, shirt: 0xe8e2d0, lower: 0xe4dcc8, lowerType: 'mundu', hair: 0xc8c8c0, hairStyle: 'grey', towel: true, height: 0.97, build: 0.82 },
     visits: [{ arrive: '17:45', stay: 85, seat: ['R1', 'R2'], from: 'east', orders: [O([['kattan', 1]], 5), O([['kattan', 1], ['uzhunnuvada', 1]], 1)] }],
     relationships: { vasu: 'respect', leela: 'familiar' }, topics: ['old_days', 'weather'], pays: 'credit-sometimes', color: '#d8d0c0',
+  },
+  {
+    // the owner: a multidisciplinary designer who lives in Thiruvananthapuram and drops in now and then
+    id: 'arjun', name: 'Arjun', nameMl: 'അർജുൻ', role: 'The owner (muthalali), a designer', roleMl: 'മുതലാളി', personality: 'sarcastic',
+    voice: { pitch: 118, speed: 1.0, breath: 0.6 }, calls: 'ഡാ', callsEn: 'da',
+    favouriteDrink: 'kattan', favouriteSnack: 'pazhampori', snackPrefs: ['pazhampori', 'parippuvada'],
+    appearance: { skin: 0x8a5a3c, shirt: 0xeeeae0, lower: 0x2e3a52, lowerType: 'trousers', hair: 0x0e0a08, hairStyle: 'side', specs: true, beard: true, moustache: true, bag: 0x2a2a2e, height: 1.0, build: 0.94 },
+    visits: [{ arrive: '15:30', stay: 95, seat: ['R2', 'R1', 'V4'], from: 'bus', chance: 0.4, minDay: 2, orders: [O([['kattan', 1], ['pazhampori', 1]], 3), O([['kattan', 1]], 2), O([['chaya', 1]], 1)] }],
+    relationships: { appu: 'friend', vasu: 'respect', leela: 'familiar', shaji: 'teasing', rahul: 'familiar', anu: 'familiar' },
+    topics: ['films', 'games', 'design', 'ideas', 'weather'], pays: 'exact', color: '#ffd6a0', owner: true,
   },
 ];
 export const NPC_BY_ID = Object.fromEntries(NPCS.map((n) => [n.id, n])) as Record<string, NPCDef>;
