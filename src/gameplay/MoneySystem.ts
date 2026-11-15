@@ -2,7 +2,7 @@ import { later } from '../core/Timers';
 import * as THREE from 'three';
 import type { Game } from '../core/Game';
 import type { NPC } from '../npc/NPC';
-import { ASK_BILL, OWNER_BILL, PAY_CREDIT, PAY_EXACT, PAY_NOTE, PAY_UPI } from '../data/dialogue';
+import { ASK_BILL, PAY_CREDIT, PAY_EXACT, PAY_NOTE, PAY_UPI } from '../data/dialogue';
 import { pick, chance } from '../core/Random';
 import { moneyMesh } from './Items';
 import { Sfx } from '../audio/Synth';
@@ -34,7 +34,7 @@ export class MoneySystem {
     const g = this.game; const o = npc.order;
     const total = o ? o.total : 0;
     if (!o || total <= 0) { done(); return; }
-    const q = pick(npc.def?.owner ? OWNER_BILL : ASK_BILL); npc.say(q.ml, q.en, { toPlayer: true });
+    const q = pick(ASK_BILL); npc.say(q.ml, q.en, { toPlayer: true });
     const canCredit = npc.def?.pays === 'credit-sometimes' || g.save.data.credit.some((c) => c.name === npc.nameMl);
     const options = [
       { ml: `${total} രൂപ.`, en: `₹${total}.`, cb: () => { g.playerSay(`${total} രൂപ.`, `₹${total}.`); later(() => this.pay(npc, spot, total, done), 800); } },
