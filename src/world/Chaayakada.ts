@@ -712,15 +712,34 @@ export class Chaayakada {
     }, 0.7);
     const t1 = add(ticket('ROW F 14', '#e9c98a'), 0.075, 0.038, 4.27, 1.83, wallZ + 0.03, 0, 'tickets'); t1.rotation.z = 0.35;
     const t2 = add(ticket('ROW D 9', '#d9b4b0'), 0.075, 0.038, 4.25, 1.86, wallZ + 0.034, 0, 'tickets'); t2.rotation.z = 0.12;
-    // his Config India 2026 badge, on a green lanyard over the corner of the Bengaluru photo
-    const lanyard = new THREE.MeshStandardMaterial({ color: 0x2fae5a, roughness: 0.8 });
-    for (const [dx, a] of [[-0.05, 0.35], [0.05, -0.35]] as const) { const st = box(0.012, 0.16, 0.003, lanyard, 4.93 + dx, 2.21, wallZ + 0.035, this.root); st.rotation.z = a; }
-    add(tex(120, 160, (g) => {
-      g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, 120, 160); g.fillStyle = '#1e1e1e'; g.fillRect(0, 0, 120, 42);
-      g.fillStyle = '#fff'; g.font = '700 16px sans-serif'; g.fillText('CONFIG', 12, 27);
-      g.fillStyle = '#1e1e1e'; g.font = '700 13px sans-serif'; g.fillText('INDIA 2026', 12, 64); g.font = '11px sans-serif'; g.fillText('BENGALURU', 12, 82);
-      g.fillStyle = '#36c8ff'; g.beginPath(); g.moveTo(60, 98); g.lineTo(84, 140); g.lineTo(36, 140); g.closePath(); g.fill();
-    }, 0.3), 0.06, 0.08, 4.93, 2.09, wallZ + 0.036, 0, 'badge');
+    // his Config India 2026 badge (public/assets/photo/config-badge.png), on the green Config lanyard (config-lanyard.svg
+    // printed down the straps), hung from a nail over the corner of the Bengaluru photo
+    const bw = 0.07, bh = bw * (903 / 580), bx = 4.93, btop = 2.15, nail = V(bx, 2.31, wallZ + 0.03);
+    const [lc, lg] = makeCanvas(64, 768);
+    const paintStrap = (logo?: HTMLImageElement) => {
+      lg.fillStyle = '#2fbf4f'; lg.fillRect(0, 0, 64, 768);
+      if (logo) for (let y = 20; y < 768; y += 290) { lg.save(); lg.translate(32, y); lg.rotate(Math.PI / 2); lg.drawImage(logo, 0, -21, 210, 42); lg.restore(); }
+    };
+    paintStrap();
+    const strapTex = canvasToTexture(lc);
+    const strapMat = new THREE.MeshStandardMaterial({ map: strapTex, roughness: 0.8, side: THREE.DoubleSide });
+    for (const sx of [-1, 1]) {
+      const corner = V(bx + sx * (bw / 2 - 0.006), btop - 0.004, wallZ + 0.033);
+      const len = corner.distanceTo(nail);
+      const st = new THREE.Mesh(new THREE.PlaneGeometry(0.014, len), strapMat);
+      st.position.copy(corner).add(nail).multiplyScalar(0.5);
+      st.rotation.z = Math.atan2(nail.x - corner.x, -(nail.y - corner.y)) + Math.PI; // along the line from the badge corner up to the nail
+      this.root.add(st);
+    }
+    cyl(0.004, 0.004, 0.02, m.black, nail.x, nail.y + 0.004, wallZ + 0.01, this.root, 6).rotation.x = Math.PI / 2;
+    const logo = new Image(); logo.onload = () => { paintStrap(logo); strapTex.needsUpdate = true; }; logo.src = 'assets/photo/config-lanyard.svg';
+    const badgeMat = tex(120, 186, (g) => { g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, 120, 186); g.fillStyle = '#00a9dc'; g.beginPath(); g.moveTo(60, 50); g.lineTo(96, 120); g.lineTo(24, 120); g.closePath(); g.fill(); }, 0.2);
+    add(badgeMat, bw, bh, bx, btop - bh / 2, wallZ + 0.036, 0, 'badge');
+    void fetch('assets/photo/config-badge.png').then((r) => (r.ok && (r.headers.get('content-type') ?? '').startsWith('image') ? r.blob() : null)).then((b) => {
+      if (!b) return;
+      const url = URL.createObjectURL(b);
+      new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; badgeMat.map = t; badgeMat.needsUpdate = true; URL.revokeObjectURL(url); });
+    }).catch(() => {});
     // his running list of ideas, pinned under the photos
     add(tex(220, 290, (g) => {
       g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 220, 290); g.strokeStyle = 'rgba(80,110,170,.25)'; for (let y = 52; y < 290; y += 26) { g.beginPath(); g.moveTo(8, y); g.lineTo(212, y); g.stroke(); }
