@@ -187,8 +187,8 @@ use the full address; without it the build uses the deployment's own address.
 
 `npm run build && node scripts/host.mjs` produces `hosted/`: a single page with the
 game inlined plus its assets, suitable for a static host or a claude.ai artifact.
-Models ship as glTF JSON and are unpacked in the game itself, so the game also
-works on hosts that block `data:` URL fetches.
+All 3D props and surface textures are generated in code at start-up
+(`src/world/procedural/`), so there are no model or texture files to ship.
 
 ## Architecture
 
@@ -201,7 +201,7 @@ src/
   player/    Player (first-person controller), PlayerHands (carry up to 4, eat/drink)
   world/     Layout (all positions + nav graph), Chaayakada, Environment, Vegetation
              (instanced), Traffic, Lighting (sky/sun/fog), Weather, TimeSystem,
-             Steam, Textures (procedural canvas), Materials, Assets (CC0 loader), Build
+             Steam, Textures (procedural canvas), Materials, Assets (procedural props & textures), Build
   npc/       NPC, CharacterModel, NPCManager (routines/orders/rain), NPCNavigation
              (Dijkstra waypoints), ConversationSystem (talk, questions, arguments)
   gameplay/  TeaSystem, FoodSystem, OrderSystem, MoneySystem, ShopRoutine, DayLog, Items
