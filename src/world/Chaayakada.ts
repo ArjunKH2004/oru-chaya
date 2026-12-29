@@ -307,11 +307,11 @@ export class Chaayakada {
     const milkPk = box(0.12, 0.04, 0.18, new THREE.MeshStandardMaterial({ color: 0x3a7ad0 }), SPOTS.tins.x + 0.45, top + 0.05, SPOTS.tins.z + 0.05, this.root); milkPk.rotation.y = 0.3;
     const th = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.4), this.hit); th.position.set(SPOTS.tins.x + 0.05, top + 0.15, SPOTS.tins.z); this.dyn.add(th);
     this.tins = th;
-    // water: brass pot (CC0 model) + steel tumblers
+    // water: brass pot + steel tumblers
     const pot = Assets.model('brass_pot_01'); pot.position.set(SPOTS.waterJug.x, top + 0.03, SPOTS.waterJug.z); pot.scale.setScalar(0.9); pot.userData.keep = true;
     this.dyn.add(pot); this.waterJug = pot;
     for (let i = 0; i < 4; i++) { const t = tumbler(m.steel); t.position.set(SPOTS.waterJug.x + 0.25 + (i % 2) * 0.08, top + 0.03 + Math.floor(i / 2) * 0.09, SPOTS.waterJug.z + 0.05); this.root.add(t); }
-    // restock crate (CC0 wooden crate, lid animated) + wicker basket
+    // restock crate (lid animated) + wicker basket
     const crate = Assets.model('wooden_crate_02'); crate.scale.setScalar(0.62); crate.rotation.y = Math.PI / 2; crate.position.set(SPOTS.crate.x, top + 0.03, SPOTS.crate.z);
     crate.userData.keep = true; crate.traverse((o) => { o.userData.keep = true; });
     this.dyn.add(crate);
@@ -320,7 +320,7 @@ export class Chaayakada {
     this.crate = { lid: crateLid, hitbox: ch };
     const basket = Assets.model('wicker_basket_01'); basket.position.set(SPOTS.crate.x + 0.7, top + 0.03, SPOTS.crate.z + 0.05); basket.scale.setScalar(1.1);
     this.dyn.add(basket);
-    // a stack of plastic crates on the floor in the corner (CC0)
+    // a stack of plastic crates on the floor in the corner
     for (let i = 0; i < 2; i++) { const pc = Assets.model('plastic_crate_02'); pc.position.set(-4.9, SHOP.floorY + i * 0.255, -2.6); pc.rotation.y = 0.1 * i; this.dyn.add(pc); }
     // wash basin with tap & bucket
     const bs = new THREE.Group();
@@ -461,7 +461,7 @@ export class Chaayakada {
     box(0.6, 0.04, 0.9, m.counterWood, 0, 0.6, 0, st);
     for (const [x, z] of [[-0.25, -0.4], [0.25, -0.4], [-0.25, 0.4], [0.25, 0.4]]) box(0.04, 0.6, 0.04, m.wood, x, 0.3, z, st);
     this.root.add(st);
-    // benches (CC0 painted bench, stretched), one is "repaired" with a mismatched plank
+    // benches (painted pew-style bench, stretched), one is "repaired" with a mismatched plank
     const benches: { x: number; z: number; ry: number; seats: string[]; len: number }[] = [
       { x: -4.85, z: 1.15, ry: Math.PI / 2, seats: ['L1', 'L2'], len: 1.9 },
       { x: -3.35, z: 1.15, ry: -Math.PI / 2, seats: ['L3', 'L4'], len: 1.9 },
@@ -477,7 +477,7 @@ export class Chaayakada {
     }
     // repaired bench: a fresh plank nailed across + a tied rope
     const patch = box(0.5, 0.03, 0.13, new THREE.MeshStandardMaterial({ color: 0xc8a070 }), 4.97, SHOP.floorY + 0.46, 2.2, this.root); patch.rotation.y = Math.PI / 2;
-    // plastic chairs on the verandah (CC0 monobloc), tinted
+    // plastic chairs on the verandah (monobloc), tinted
     const chairCols = [0xc0392b, 0x2e6fb0, 0xc0392b, 0x2e9a5a];
     SEATS.filter((s) => s.kind === 'chair').forEach((s, i) => {
       const ch = Assets.model('plastic_monobloc_chair_01');
@@ -581,7 +581,7 @@ export class Chaayakada {
     const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.12), new THREE.MeshStandardMaterial({ map: textBoard({ w: 128, h: 64, bg: 'rgba(0,0,0,0)', lines: [{ text: 'R ♥ S  ’98', size: 26, color: 'rgba(40,20,10,0.65)', y: 32, font: 'Georgia, serif' }], weather: 0 }), transparent: true }));
     sc.rotation.x = -Math.PI / 2; sc.position.set(-1.45, SHOP.floorY + 0.775, 1.35); this.dyn.add(sc); this.story.push({ id: 'initials', obj: sc });
     // hanging banana bunch & snack sachet strips (front beam)
-    // a hanging bunch of bananas (a "kola"): Kenney's CC0 banana, cloned into ~11 crowded hands spiralling down the stalk
+    // a hanging bunch of bananas (a "kola"): one procedural banana, cloned into ~11 crowded hands spiralling down the stalk
     const bunch = new THREE.Group(); bunch.position.set(-2.0, 2.85, 3.35);
     cyl(0.012, 0.012, 0.22, m.black, 0, -0.11, 0, bunch, 5);                          // the rope
     cyl(0.022, 0.03, 0.72, new THREE.MeshStandardMaterial({ color: 0x3b4420, roughness: 0.9 }), 0, -0.52, 0, bunch, 7); // the stalk (hidden under the fingers)
@@ -652,7 +652,7 @@ export class Chaayakada {
         });
       }).catch(() => {});
     }
-    // ceiling fan (CC0 model; blades spin)
+    // ceiling fan (blades spin)
     const fan = Assets.model('ceiling_fan'); fan.position.set(SPOTS.fan.x, 3.42 + SHOP.floorY, SPOTS.fan.z); fan.scale.setScalar(1.0);
     fan.traverse((o) => { o.userData.keep = true; });
     this.dyn.add(fan); this.fanModel = fan;
