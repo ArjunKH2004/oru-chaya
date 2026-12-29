@@ -41,31 +41,33 @@ export class InteractionManager {
   }
 
   /** What's under a screen point (for tapping on phones). */
-  pickAt(camera: THREE.Camera, ndc: THREE.Vector2, ray = new THREE.Raycaster()): Interactable | null {
+  pickAt(camera: THREE.Camera, ndc: THREE.Vector2, ray = new THREE.Raycaster(), only?: (it: Interactable) => boolean): Interactable | null {
     if (this.dirty) this.rebuild();
     ray.setFromCamera(ndc, camera); ray.far = 4;
-    const h = this.choose(ray.intersectObjects(this.targets, false), 0.4);
+    const h = this.choose(ray.intersectObjects(this.targets, false), 0.4, only);
     if (!h) return null;
     h.it.hit?.(h.point);
     return h.it;
   }
 
-  update(camera: THREE.Camera): Interactable | null {
+  /** `only` limits what can be focused (spectator mode can only look at the community walls). */
+  update(camera: THREE.Camera, only?: (it: Interactable) => boolean): Interactable | null {
     if (this.dirty) this.rebuild();
     this.ray.setFromCamera(new THREE.Vector2(0, 0), camera);
     this.ray.far = 4;
     this.focused = null;
-    const h = this.choose(this.ray.intersectObjects(this.targets, false), 0);
+    const h = this.choose(this.ray.intersectObjects(this.targets, false), 0, only);
     if (h) { this.focused = h.it; this.focusPoint.copy(h.point); h.it.hit?.(h.point); }
     return this.focused;
   }
 
   /** First usable hit; a priority pickup just behind it (within 1 m) takes over. */
-  private choose(hits: THREE.Intersection[], slack: number): { it: Interactable; point: THREE.Vector3 } | null {
+  private choose(hits: THREE.Intersection[], slack: number, only?: (it: Interactable) => boolean): { it: Interactable; point: THREE.Vector3 } | null {
     let first: { it: Interactable; point: THREE.Vector3; d: number } | null = null;
     for (const h of hits) {
       if (!isVisible(h.object)) continue;
       const it = this.owner.get(h.object); if (!it) continue;
+      if (only && !only(it)) continue;
       if (h.distance > (it.range ?? 2.7) + slack) break;
       if (it.prompt() === null) continue;
       if (!first) {

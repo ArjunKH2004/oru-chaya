@@ -1,0 +1,73 @@
+Changed files only, compared with the main branch on GitHub.
+
+HOW TO APPLY: copy everything in this folder over your project (same paths),
+then delete the files listed under DELETED below.
+
+ADDED / MODIFIED:
+  modified  ASSET_CREDITS.md
+  added     PORTFOLIO_NOTES.md
+  modified  README.md
+  modified  index.html
+  modified  scripts/host.mjs
+  modified  src/core/InteractionManager.ts
+  modified  src/npc/CharacterModel.ts
+  modified  src/player/Spectator.ts
+  modified  src/ui/TouchControls.ts
+  modified  src/world/Assets.ts
+  modified  src/world/Chaayakada.ts
+  modified  src/world/bananaMesh.ts
+  added     src/world/procedural/ProcModels.ts
+  added     src/world/procedural/ProcTextures.ts
+  added     src/world/procedural/noise.ts
+
+DELETED (no longer needed: replaced by models and textures generated in code):
+  public/assets/models/brass_pot_01/brass_pot_01.json
+  public/assets/models/brass_pot_01/textures/brass_pot_01_arm_1k.jpg
+  public/assets/models/brass_pot_01/textures/brass_pot_01_diff_1k.jpg
+  public/assets/models/brass_pot_01/textures/brass_pot_01_nor_gl_1k.jpg
+  public/assets/models/ceiling_fan/ceiling_fan.json
+  public/assets/models/ceiling_fan/textures/ceiling_fan_arm_1k.jpg
+  public/assets/models/ceiling_fan/textures/ceiling_fan_diff_1k.jpg
+  public/assets/models/ceiling_fan/textures/ceiling_fan_emissive_1k.jpg
+  public/assets/models/ceiling_fan/textures/ceiling_fan_nor_gl_1k.jpg
+  public/assets/models/ceiling_fan/textures/ceiling_fan_spec_1k.jpg
+  public/assets/models/painted_wooden_bench/painted_wooden_bench.json
+  public/assets/models/painted_wooden_bench/textures/painted_wooden_bench_arm_1k.jpg
+  public/assets/models/painted_wooden_bench/textures/painted_wooden_bench_diff_1k.jpg
+  public/assets/models/painted_wooden_bench/textures/painted_wooden_bench_nor_gl_1k.jpg
+  public/assets/models/plastic_crate_02/plastic_crate_02.json
+  public/assets/models/plastic_crate_02/textures/plastic_crate_02_arm_1k.jpg
+  public/assets/models/plastic_crate_02/textures/plastic_crate_02_diff_1k.jpg
+  public/assets/models/plastic_crate_02/textures/plastic_crate_02_nor_gl_1k.jpg
+  public/assets/models/plastic_monobloc_chair_01/plastic_monobloc_chair_01.json
+  public/assets/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k.jpg
+  public/assets/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k.jpg
+  public/assets/models/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k.jpg
+  public/assets/models/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg
+  public/assets/models/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg
+  public/assets/models/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg
+  public/assets/models/wicker_basket_01/wicker_basket_01.json
+  public/assets/models/wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg
+  public/assets/models/wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg
+  public/assets/models/wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg
+  public/assets/models/wooden_crate_02/wooden_crate_02.json
+  public/assets/textures/asphalt_02_diff.jpg
+  public/assets/textures/asphalt_02_nor.jpg
+  public/assets/textures/concrete_floor_worn_001_diff.jpg
+  public/assets/textures/concrete_floor_worn_001_nor.jpg
+  public/assets/textures/palm_tree_bark_diff.jpg
+  public/assets/textures/palm_tree_bark_nor.jpg
+  public/assets/textures/red_dirt_mud_01_diff.jpg
+  public/assets/textures/red_dirt_mud_01_nor.jpg
+  public/assets/textures/red_laterite_soil_stones_diff.jpg
+  public/assets/textures/red_laterite_soil_stones_nor.jpg
+  public/assets/textures/rusty_corrugated_iron_diff.jpg
+  public/assets/textures/rusty_corrugated_iron_nor.jpg
+  public/assets/textures/rusty_metal_shutter_diff.jpg
+  public/assets/textures/rusty_metal_shutter_nor.jpg
+  public/assets/textures/weathered_planks_diff.jpg
+  public/assets/textures/weathered_planks_nor.jpg
+  public/assets/textures/wood_table_worn_diff.jpg
+  public/assets/textures/wood_table_worn_nor.jpg
+  public/assets/textures/worn_plaster_wall_diff.jpg
+  public/assets/textures/worn_plaster_wall_nor.jpg

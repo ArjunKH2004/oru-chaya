@@ -119,7 +119,32 @@ export class CharacterModel {
     if (ap.lowerType === 'saree') { // pallu over the shoulder
       const p = mesh(g('pallu', () => new THREE.BoxGeometry(0.12, 0.7, 0.3)), lowerM, this.torso, 0.06, 0.32 * s, 0); p.rotation.z = 0.55; p.scale.set(1, s, b);
     }
-    if (ap.towel) { const t = mesh(g('towel', () => new THREE.BoxGeometry(0.1, 0.02, 0.45)), mat(0xf4f0e0, 0.95), this.torso, -0.16 * b, 0.6 * s, 0.02); t.rotation.z = 0.3; }
+    if (ap.towel) {
+      // a thorthu (thin cotton towel) over the left shoulder, hanging down the chest and the back
+      const key = `towel5-${s}-${b}`, mk = (t0: number, t1: number, lift: number) => g(`${key}-${t0}`, () => {
+        const x = -0.12 * b, zf = 0.142 * b + 0.01, top = 0.56 * s + 0.088;
+        const path = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(x, 0.3 * s, zf + 0.004), new THREE.Vector3(x, 0.46 * s, zf + 0.002), new THREE.Vector3(x, 0.56 * s + 0.05, 0.136 * b),
+          new THREE.Vector3(x, top, 0), new THREE.Vector3(x, 0.56 * s + 0.05, -0.136 * b), new THREE.Vector3(x, 0.46 * s, -zf - 0.002), new THREE.Vector3(x, 0.26 * s, -zf - 0.006),
+        ]);
+        const pos: number[] = [], idx: number[] = [], N = Math.max(2, Math.round(40 * (t1 - t0))), w = 0.11;
+        for (let i = 0; i <= N; i++) {
+          const p = path.getPoint(t0 + (t1 - t0) * (i / N)), out = new THREE.Vector3(0, p.y - 0.45 * s, p.z).normalize().multiplyScalar(lift);
+          // across the top of the shoulder the cloth follows its curve: the outer edge drops, the inner edge rises a little
+          const f = Math.max(0, 1 - Math.abs(p.z) / (0.15 * b)) ** 0.7;
+          pos.push(p.x - w / 2 + out.x, p.y + out.y - 0.032 * f, p.z + out.z, p.x + w / 2 + out.x, p.y + out.y + 0.006 * f, p.z + out.z);
+          if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+        }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        return geo;
+      });
+      const towelM = new THREE.MeshStandardMaterial({ color: 0xf4f0e0, roughness: 0.95, side: THREE.DoubleSide });
+      mesh(mk(0, 1, 0), towelM, this.torso);
+      // the woven stripe near each end
+      const stripe = new THREE.MeshStandardMaterial({ color: 0xb8402e, roughness: 0.9, side: THREE.DoubleSide });
+      mesh(mk(0.05, 0.09, 0.002), stripe, this.torso);
+      mesh(mk(0.91, 0.95, 0.002), stripe, this.torso);
+    }
     if (ap.bag) {
       const bag = mesh(g('bag', () => new THREE.BoxGeometry(0.08, 0.25, 0.3)), mat(ap.bag, 0.7), this.torso, 0.24 * b, 0.05, 0); void bag;
       const strap = mesh(g('strap', () => new THREE.BoxGeometry(0.03, 0.8, 0.02)), mat(ap.bag, 0.7), this.torso, 0.02, 0.32 * s, 0.13 * b); strap.rotation.z = -0.65;

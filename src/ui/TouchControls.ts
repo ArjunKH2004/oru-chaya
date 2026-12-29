@@ -1,3 +1,4 @@
+import { Spectator } from '../player/Spectator';
 import * as THREE from 'three';
 import type { Game } from '../core/Game';
 
@@ -107,7 +108,11 @@ export class TouchControls {
     const g = this.game;
     const r = g.sm.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
-    if (g.spectator.active) { g.spectator.watchAt(ndc); return; } // tap someone to see through their eyes
+    if (g.spectator.active) { // tap a community wall to look at it, or someone to see through their eyes
+      const wall = g.interact.pickAt(g.camera, ndc, this.ray, Spectator.usable);
+      if (wall) wall.interact(); else g.spectator.watchAt(ndc);
+      return;
+    }
     const it = g.interact.pickAt(g.camera, ndc, this.ray);
     if (it && g.player.frozen <= 0) it.interact();
   }

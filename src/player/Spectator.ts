@@ -11,6 +11,8 @@ import { AutoKeeper } from './AutoKeeper';
  * Left-click a person to see through their eyes; Shift leaves their view. Chosen on the main menu
  * (or switched from the pause menu).
  * Nothing can be picked up or used, and nobody notices you; the day carries on around you.
+ * The one exception is the community walls: look at the message wall or the sticker wall and
+ * press E (or click, or tap it) to read the notes or take a close look at a sticker.
  */
 export class Spectator {
   active = false;
@@ -22,6 +24,8 @@ export class Spectator {
   private ray = new THREE.Raycaster();
 
   keeper: AutoKeeper;
+  /** What spectators may still use: the message wall and the sticker wall. */
+  static readonly usable = (it: { id: string }) => it.id.startsWith('community-');
   constructor(private game: Game) { this.keeper = new AutoKeeper(game); }
 
   /** Switch between Shopkeeper and Spectator. */
@@ -100,6 +104,11 @@ export class Spectator {
     this.pos.set(clamp(this.pos.x, -70, 70), clamp(this.pos.y, 0.2, 45), clamp(this.pos.z, -50, 60));
     cam.position.copy(this.pos);
     cam.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
+    // the community walls: read the notes, look at the stickers
+    cam.updateMatrixWorld();
+    const wall = g.interact.update(cam, Spectator.usable);
+    g.ui.setPrompt(wall?.prompt() ?? null);
+    if (wall && (inp.hit('KeyE') || inp.hit('Mouse0'))) { wall.interact(); return; }
     // left-click someone to see through their eyes
     if (inp.hit('Mouse0')) this.watchAt(new THREE.Vector2(0, 0));
   }
@@ -128,9 +137,9 @@ export class Spectator {
   /** The person whose eyes you're looking through, if any. */
   get watching() { return this.following; }
   get hint() {
-    if (this.game.input.isTouch) return this.following ? `Watching ${this.following.name} · ▼ to leave` : 'Spectator · left thumb: fly · swipe: look · hold ▲ ▼: up / down · tap someone to see through their eyes';
+    if (this.game.input.isTouch) return this.following ? `Watching ${this.following.name} · ▼ to leave` : 'Spectator · left thumb: fly · swipe: look · hold ▲ ▼: up / down · tap someone to see through their eyes · tap the walls by the door to read notes and stickers';
     return this.following
       ? `Watching ${this.following.name} · Shift to leave`
-      : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · Esc: menu';
+      : 'Spectator · the shopkeeper runs the shop · WASD fly · Space/Shift up/down · Ctrl faster · scroll: speed · click someone to see through their eyes · E on the message or sticker wall to look closer · Esc: menu';
   }
 }
